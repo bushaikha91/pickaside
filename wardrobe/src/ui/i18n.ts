@@ -91,6 +91,14 @@ const D: Record<string, { ar: Str; en: Str }> = {
   delSetQ: { ar: 'حذف الطقم؟ القطع تبقى في خزانتك.', en: 'Delete this set? Its pieces stay in your closet.' }, setDeleted: { ar: 'تم حذف الطقم', en: 'Set deleted' },
   noSets: { ar: 'ما عندك أطقم', en: 'No sets yet' }, noSetsBody: { ar: 'اجمع القطع اللي تنلبس مع بعض في طقم، وطبّقه على المودل بنقرة.', en: 'Group pieces that go together into a set and apply it to the model in one tap.' },
   setsRow: { ar: 'الأطقم', en: 'Sets' }, setApplied: { ar: p => `طُبّق «${p.n}»`, en: p => `Applied “${p.n}”` },
+  // حالات القطع
+  piecesTitle: { ar: 'الحالة', en: 'Status' }, readyOf: { ar: p => `${p.r} من ${p.n} جاهزة`, en: p => `${p.r} of ${p.n} ready` }, pieceNo: { ar: p => `القطعة ${p.n}`, en: p => `Piece ${p.n}` }, thisPiece: { ar: 'هذه القطعة', en: 'This piece' },
+  'st.ready': { ar: 'جاهزة', en: 'Ready' }, 'st.unavailable': { ar: 'غير متاحة', en: 'Unavailable' }, locLbl: { ar: 'الموقع', en: 'Location' }, clnLbl: { ar: 'النظافة', en: 'Cleanliness' },
+  dormantLbl: { ar: 'غير مناسبة حالياً (أخفِها من التنسيقات دون حذفها)', en: 'Not suitable now (hide from outfits, keep it)' }, unconfirmed: { ar: 'حالة مستنتجة، لم تُؤكَّد.', en: 'Inferred, not confirmed.' }, confirm: { ar: 'تأكيد', en: 'Confirm' },
+  'loc.in_closet': { ar: 'داخل الكبت', en: 'In closet' }, 'loc.out_of_closet': { ar: 'خارج الكبت', en: 'Out of closet' }, 'loc.laundry_basket': { ar: 'في سلة الغسيل', en: 'Laundry basket' }, 'loc.in_washer': { ar: 'داخل الغسالة', en: 'In washer' },
+  'loc.drying': { ar: 'منطقة التجفيف', en: 'Drying' }, 'loc.external_laundry': { ar: 'المغسلة الخارجية', en: 'External laundry' }, 'loc.tailor': { ar: 'عند الخياط', en: 'At tailor' }, 'loc.travel_bag': { ar: 'شنطة السفر', en: 'Travel bag' }, 'loc.other': { ar: 'موقع آخر', en: 'Other' }, 'loc.unknown': { ar: 'غير معروف', en: 'Unknown' },
+  'cln.clean': { ar: 'نظيفة', en: 'Clean' }, 'cln.worn_rewearable': { ar: 'ملبوسة، تُلبس مرة ثانية', en: 'Worn, re-wearable' }, 'cln.needs_wash': { ar: 'تحتاج غسيل', en: 'Needs wash' }, 'cln.washing': { ar: 'قيد الغسيل', en: 'Washing' },
+  'cln.needs_drying': { ar: 'تحتاج تجفيف', en: 'Needs drying' }, 'cln.needs_ironing': { ar: 'تحتاج كي', en: 'Needs ironing' }, 'cln.unknown': { ar: 'غير معروفة', en: 'Unknown' },
   // الحساب والأصدقاء والمشاركة
   'tab.friends': { ar: 'الأصدقاء', en: 'Friends' },
   loginTitle: { ar: 'أهلاً بك', en: 'Welcome' }, loginSub: { ar: 'سجّل دخولك عشان تشارك قطعك ولوكاتك مع أصدقائك.', en: 'Sign in to share your pieces and looks with friends.' },

@@ -1,5 +1,5 @@
 import { useData, useUI, ui, openSheet, toast, ask } from '../../store';
-import { Avatar, Icon, Thumb, useS, Empty, ColorPicker } from '../common';
+import { Avatar, Icon, Thumb, useS, Empty, ColorPicker, Sec } from '../common';
 import { CATS, SLOTS, SLOT_LABEL } from '../../core/constants';
 import { emptySelection, selectionFromIds, selectionIds } from '../../core/selectors';
 import { addLook, demoItems } from '../../core/reducers';
@@ -24,23 +24,24 @@ export function Studio() {
     <header className="top"><h1>الاستوديو</h1><button className="icon-btn" aria-label="تعديل المودل" onClick={() => openSheet({ k: 'avatar' })}><Icon n="user" /></button></header>
     <main>
       <div className="stage"><Avatar sel={sel} ov={ov} />
-        <div className="tools"><button className="icon-btn" aria-label="مسح" onClick={() => ui({ sel: emptySelection(), ov: {} })}><Icon n="trash" /></button></div></div>
-      <div className="row wrap" style={{ margin: '12px 0' }}>
-        <button className="btn" onClick={save}>حفظ اللوك</button>
-        <button className="btn ghost" onClick={() => { const ids = selectionIds(sel); ids.length ? openSheet({ k: 'wear', date: todayISO(), ids }) : toast('ركّب لوك أولاً'); }}>لبسته اليوم</button></div>
-      {s.looks.length > 0 && <div className="card"><h3>لوكاتي المحفوظة</h3><div className="thumbs">{s.looks.map(l =>
-        <button key={l.id} className="minilook" style={{ width: 62, height: 106 }} aria-label={l.name} onClick={() => ui({ sel: selectionFromIds(s, l.itemIds), ov: {} })}><Avatar sel={selectionFromIds(s, l.itemIds)} mini /></button>)}</div></div>}
-      <div className="chips">{['all', ...Object.keys(CATS)].map(c => <button key={c} className={'chip ' + (studioCat === c ? 'on' : '')} onClick={() => ui({ studioCat: c })}>{c === 'all' ? 'الكل' : CATS[c as keyof typeof CATS]}</button>)}</div>
-      {!s.items.length && <Empty>خزانتك فاضية.<br />أضف قطعك من تبويب «الخزانة»، أو حمّل بيانات تجريبية لتجرب التطبيق.<br /><br /><button className="btn ghost" onClick={() => { set(st => ({ ...st, items: [...st.items, ...demoItems()] })); toast('تمت إضافة بيانات تجريبية'); }}>تحميل بيانات تجريبية</button></Empty>}
+        <div className="tools"><button className="icon-btn" aria-label="مسح التركيب" onClick={() => ui({ sel: emptySelection(), ov: {} })}><Icon n="reset" /></button></div></div>
+      <div className="actions">
+        <button className="btn" onClick={save}><Icon n="bookmark" />حفظ اللوك</button>
+        <button className="btn ghost" onClick={() => { const ids = selectionIds(sel); ids.length ? openSheet({ k: 'wear', date: todayISO(), ids }) : toast('ركّب لوكاً أولاً'); }}><Icon n="check" />لبسته اليوم</button></div>
+      {s.looks.length > 0 && <section style={{ marginBottom: 'var(--sp-3)' }}><Sec end={s.looks.length}>لوكاتي المحفوظة</Sec><div className="looks">{s.looks.map(l =>
+        <button key={l.id} className="look" aria-label={l.name} onClick={() => ui({ sel: selectionFromIds(s, l.itemIds), ov: {} })}><span className="minilook"><Avatar sel={selectionFromIds(s, l.itemIds)} mini /></span><span>{l.name}</span></button>)}</div></section>}
+      <div className="chips" role="group" aria-label="التصنيف">{['all', ...Object.keys(CATS)].map(c => <button key={c} aria-pressed={studioCat === c} className={'chip ' + (studioCat === c ? 'on' : '')} onClick={() => ui({ studioCat: c })}>{c === 'all' ? 'الكل' : CATS[c as keyof typeof CATS]}</button>)}</div>
+      {!s.items.length && <Empty icon="closet" title="خزانتك فاضية" action={<button className="btn ghost" onClick={() => { set(st => ({ ...st, items: [...st.items, ...demoItems()] })); toast('تمت إضافة بيانات تجريبية'); }}>تحميل بيانات تجريبية</button>}>أضف قطعك من تبويب «الخزانة»، أو جرّب التطبيق ببيانات تجريبية.</Empty>}
       {SLOTS.map(slot => {
         const list = s.items.filter(i => i.type === slot && (studioCat === 'all' || i.cat === studioCat));
         const cur = slot === 'acc' ? undefined : s.items.find(i => i.id === sel[slot]);
-        return <div className="slotrow" key={slot}><h4><span>{SLOT_LABEL[slot]}</span><span>{list.length} قطعة</span></h4>
+        const none = slot === 'acc' ? !sel.acc.length : !sel[slot];
+        return <div className="slotrow" key={slot}><Sec end={`${list.length} قطعة`}>{SLOT_LABEL[slot]}</Sec>
           <div className="thumbs">
-            <button className={'th ' + ((slot === 'acc' ? !sel.acc.length : !sel[slot]) ? 'on' : '')} onClick={() => pick(slot, null)}>بدون</button>
-            {list.map(i => <button key={i.id} title={i.name} aria-label={i.name} className={'th ' + ((slot === 'acc' ? sel.acc.includes(i.id) : sel[slot] === i.id) ? 'on' : '')} onClick={() => pick(slot, i.id)}><Thumb it={i} /></button>)}
-            <button className="th" aria-label="إضافة" onClick={() => openSheet({ k: 'item', type: slot })}><Icon n="plus" /></button></div>
-          {cur && !cur.imageId && <div style={{ margin: '2px 0 8px' }}><ColorPicker value={ov[slot] ?? cur.color} onPick={c => ui({ ov: { ...ov, [slot]: c } })} /></div>}
+            <button aria-pressed={none} className={'th ' + (none ? 'on' : '')} onClick={() => pick(slot, null)}>بدون</button>
+            {list.map(i => { const on = slot === 'acc' ? sel.acc.includes(i.id) : sel[slot] === i.id; return <button key={i.id} title={i.name} aria-label={i.name} aria-pressed={on} className={'th ' + (on ? 'on' : '')} onClick={() => pick(slot, i.id)}><Thumb it={i} /></button>; })}
+            <button className="th" aria-label={`إضافة ${SLOT_LABEL[slot]}`} onClick={() => openSheet({ k: 'item', type: slot })}><Icon n="plus" /></button></div>
+          {cur && !cur.imageId && <ColorPicker scroll value={ov[slot] ?? cur.color} onPick={c => ui({ ov: { ...ov, [slot]: c } })} />}
         </div>;
       })}
     </main></>;

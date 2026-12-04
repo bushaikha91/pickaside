@@ -213,9 +213,9 @@ button.look .minilook{width:64px;height:110px}
 .welcome .btns{display:flex;flex-direction:column;gap:var(--sp-3)}
 
 /* ---------- طبقات الملمس: خلف المحتوى دائماً، ثابتة، لا تتفاعل ---------- */
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:var(--tex-paper);opacity:var(--tex-opacity)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:var(--tex-paper);background-size:150px;opacity:var(--tex-opacity)}
 .top::before,.tabs::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--tex-linen);opacity:var(--tex-linen-opacity)}
-.stage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:var(--tex-plaster);opacity:var(--tex-plaster-opacity)}
+.stage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:var(--tex-plaster);background-size:100px;opacity:var(--tex-plaster-opacity)}
 .tabs button.on::before{z-index:1}
 
 /* ---------- حركة ---------- */

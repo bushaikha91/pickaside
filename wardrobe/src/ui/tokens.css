@@ -125,7 +125,7 @@
   --emboss-out:0 8px 20px rgba(46,46,46,.26);
   --lift:inset 0 1px 0 var(--glass-edge);
   --font-display:'Tajawal',system-ui,sans-serif;
-  --tex-opacity:.22;--tex-linen-opacity:0;--tex-plaster-opacity:.28;
+  --tex-opacity:.16;--tex-linen-opacity:0;--tex-plaster-opacity:.2;
   --tex-paper:url('/textures/paper-fiber.webp');   /* ألياف ورق يدوي — مرجع المستخدم، 7KB */
   --tex-plaster:url('/textures/plaster-grain.webp'); /* حبيبات جص ناعم — مرجع المستخدم، 9KB */
   /* ضوء ناعم وظلال جدار، كالمرجع: يعطي الزجاج ما ينعكس عليه */

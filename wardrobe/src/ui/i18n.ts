@@ -80,6 +80,17 @@ const D: Record<string, { ar: Str; en: Str }> = {
   wearTitle: { ar: 'سجّل لبس يوم', en: 'Log an outfit' }, dateLbl: { ar: 'التاريخ', en: 'Date' }, piecesN: { ar: p => `القطع (${p.n})`, en: p => `Pieces (${p.n})` }, myPhoto: { ar: 'صورتي بهذا اللوك (اختياري)', en: 'My photo in this look (optional)' },
   pickPhoto: { ar: 'اختر / صوّر', en: 'Choose / shoot' }, noteLbl: { ar: 'ملاحظة', en: 'Note' }, notePh: { ar: 'مناسبة، مكان…', en: 'Occasion, place…' }, addPiecesFirst: { ar: 'أضف قطعاً للخزانة أولاً', en: 'Add pieces to your closet first' },
   pickPieces: { ar: 'اختر القطع التي لبستها', en: 'Pick the pieces you wore' }, wearLogged: { ar: 'تم تسجيل اللبس', en: 'Outfit logged' },
+  // الصور المتعددة والأطقم
+  galleryTitle: { ar: 'صور المنتج', en: 'Product photos' }, coverBadge: { ar: 'الغلاف', en: 'Cover' }, makeCover: { ar: 'اجعلها الغلاف', en: 'Make cover' }, removeImg: { ar: 'حذف الصورة', en: 'Remove photo' },
+  imgLabelLbl: { ar: 'الزاوية / الوصف', en: 'Angle / description' }, imgSourceLbl: { ar: 'الجهة (متجر / موقع)', en: 'Source (store / site)' }, imgSourcePh: { ar: 'مثال: Zara، صورتي، أمازون', en: 'e.g. Zara, my photo, Amazon' },
+  maxImgs: { ar: p => `الحد الأقصى ${p.n} صور`, en: p => `Up to ${p.n} photos` }, imgN: { ar: p => `صورة ${p.n}`, en: p => `Photo ${p.n}` }, mine: { ar: 'صورتي', en: 'My photo' },
+  lblFront: { ar: 'أمام', en: 'Front' }, lblBack: { ar: 'خلف', en: 'Back' }, lblSide: { ar: 'جانب', en: 'Side' }, lblDetail: { ar: 'تفصيل', en: 'Detail' }, lblModel: { ar: 'على الموديل', en: 'On model' },
+  viewItems: { ar: 'القطع', en: 'Pieces' }, viewSets: { ar: 'الأطقم', en: 'Sets' }, mySets: { ar: 'الأطقم', en: 'Sets' }, addSet: { ar: 'طقم جديد', en: 'New set' }, newSet: { ar: 'طقم جديد', en: 'New set' }, editSet: { ar: 'تعديل الطقم', en: 'Edit set' },
+  setHint: { ar: 'الطقم قطع تنلبس مع بعض (بدلة، طقم رياضي، زي فريق). القطع تبقى مستقلة وتقدر تلبسها لحالها.', en: 'A set is pieces worn together (a suit, tracksuit, team kit). Pieces stay individual and can be worn alone.' },
+  setNamePh: { ar: 'مثال: طقم الفريق', en: 'e.g. Team kit' }, setPieces: { ar: 'قطع الطقم', en: 'Set pieces' }, setNameFirst: { ar: 'اكتب اسم الطقم', en: 'Enter a set name' }, setTooFew: { ar: p => `اختر ${p.n} قطع على الأقل`, en: p => `Pick at least ${p.n} pieces` },
+  delSetQ: { ar: 'حذف الطقم؟ القطع تبقى في خزانتك.', en: 'Delete this set? Its pieces stay in your closet.' }, setDeleted: { ar: 'تم حذف الطقم', en: 'Set deleted' },
+  noSets: { ar: 'ما عندك أطقم', en: 'No sets yet' }, noSetsBody: { ar: 'اجمع القطع اللي تنلبس مع بعض في طقم، وطبّقه على المودل بنقرة.', en: 'Group pieces that go together into a set and apply it to the model in one tap.' },
+  setsRow: { ar: 'الأطقم', en: 'Sets' }, setApplied: { ar: p => `طُبّق «${p.n}»`, en: p => `Applied “${p.n}”` },
   // التصنيفات المخصصة
   manageCats: { ar: 'تعديل التصنيفات', en: 'Edit categories' }, catsTitle: { ar: 'تصنيفاتي', en: 'My categories' },
   catsHint: { ar: 'أضف أو عدّل أو احذف أو رتّب تصنيفاتك زي ما تبغى. حذف تصنيف ما يحذف قطعك.', en: 'Add, rename, delete or reorder categories as you like. Deleting one never deletes your pieces.' },

@@ -9,15 +9,18 @@ export function wearInfo(s: AppState, itemId: string): { count: number; last: st
   const dates = s.wears.filter(w => w.itemIds.includes(itemId)).map(w => w.date).sort();
   return { count: dates.length, last: dates[dates.length - 1] ?? null };
 }
-export function selectionFromIds(s: AppState, ids: string[]): Selection {
-  const r = emptySelection(); const m = itemMap(s);
+/** يضع القطع في خاناتها فوق تركيب موجود (القطعة تستبدل ما في خانتها، والإكسسوارات تتراكم) */
+export function applyIds(base: Selection, s: AppState, ids: string[]): Selection {
+  const r: Selection = { ...base, acc: [...base.acc] }; const m = itemMap(s);
   for (const id of ids) {
     const it = m.get(id); if (!it) continue;
     if (it.type === 'acc') r.acc.push(id);
     else if (it.type !== 'under') r[it.type] = id;
   }
-  return r;
+  r.acc = [...new Set(r.acc)]; return r;
 }
+export const selectionFromIds = (s: AppState, ids: string[]): Selection => applyIds(emptySelection(), s, ids);
+export const setPieces = (s: AppState, x: { itemIds: string[] }): Item[] => { const m = itemMap(s); return x.itemIds.map(id => m.get(id)).filter((i): i is Item => !!i); };
 export const selectionIds = (sel: Selection): string[] => [sel.outer, sel.top, sel.base, sel.bottom, sel.shoes, ...sel.acc].filter((x): x is string => !!x);
 
 export interface TripSummary { counts: Record<string, number>; unique: Item[]; byType: Partial<Record<ItemType, number>>; repeats: Item[] }

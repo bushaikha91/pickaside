@@ -1,13 +1,13 @@
 import { SCHEMA_VERSION } from './constants';
 import type { AppState } from './types';
 import { SKINS, HAIR_COLORS, DEFAULT_CATEGORIES } from './constants';
-import type { CategoryDef } from './types';
+import type { CategoryDef, Item, ItemImage, ItemSet } from './types';
 
 export const emptyState = (): AppState => ({
   schemaVersion: SCHEMA_VERSION,
   avatar: { skin: SKINS[1], hair: 'short', hairColor: HAIR_COLORS[1], build: 'regular' },
   categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
-  items: [], looks: [], wears: [], trips: [], packed: {}
+  items: [], sets: [], looks: [], wears: [], trips: [], packed: {}
 });
 
 /** أي بيانات قادمة من التخزين أو الاستيراد تمر من هنا. أضف خطوة لكل رفع للـ schemaVersion. */
@@ -15,13 +15,15 @@ export function migrate(raw: unknown): AppState {
   const base = emptyState();
   if (!raw || typeof raw !== 'object') return base;
   const r = raw as Partial<AppState>;
+  // v2 → v3: Item.imageId → Item.images[]، وأُضيفت sets.
   // v1 → v2: التصنيفات صارت بيانات. بيانات v1 ما فيها categories فتُزرع الافتراضية (معرّفاتها نفس معرّفات v1).
   return {
     ...base, ...r,
     schemaVersion: SCHEMA_VERSION,
     avatar: { ...base.avatar, ...(r.avatar ?? {}) },
     categories: Array.isArray(r.categories) ? cleanCategories(r.categories) : base.categories,
-    items: Array.isArray(r.items) ? r.items : [],
+    items: Array.isArray(r.items) ? r.items.map(normalizeItem) : [],
+    sets: Array.isArray(r.sets) ? cleanSets(r.sets) : [],
     looks: Array.isArray(r.looks) ? r.looks : [],
     wears: Array.isArray(r.wears) ? r.wears : [],
     trips: Array.isArray(r.trips) ? r.trips : [],
@@ -36,4 +38,15 @@ function cleanCategories(list: unknown[]): CategoryDef[] {
     seen.add(c.id); out.push({ id: c.id, name: c.name, ...(typeof c.nameEn === 'string' && c.nameEn ? { nameEn: c.nameEn } : {}) });
   }
   return out;
+}
+
+/** v2 كان فيه imageId واحد؛ v3 فيه images[] */
+function normalizeItem(raw: Item & { imageId?: string }): Item {
+  const { imageId, ...rest } = raw;
+  const images: ItemImage[] = Array.isArray(raw.images) ? raw.images.filter(x => x && typeof x.id === 'string') : imageId ? [{ id: imageId }] : [];
+  return { ...rest, images };
+}
+function cleanSets(list: unknown[]): ItemSet[] {
+  return (list as Partial<ItemSet>[]).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.itemIds))
+    .map(x => ({ id: x.id!, name: x.name!, itemIds: x.itemIds!.filter(i => typeof i === 'string'), cat: typeof x.cat === 'string' ? x.cat : '', notes: typeof x.notes === 'string' ? x.notes : '' }));
 }

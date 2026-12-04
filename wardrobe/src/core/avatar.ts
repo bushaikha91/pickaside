@@ -91,6 +91,6 @@ export function avatarSvg(i: AvatarInput): string {
     ${noBottom ? `<path d="M60 226 L140 226 L142 262 L104 268 L100 252 L96 268 L58 262Z" fill="${UNDER}" stroke="${SEAM}" stroke-width=".8"/><path d="M60 226 L140 226 L141 233 L59 233Z" fill="${UNDER_SH}"/>` : ''}
     ${!g.shoes ? `<ellipse cx="80" cy="430" rx="14" ry="8" fill="${skin}"/><ellipse cx="120" cy="430" rx="14" ry="8" fill="${sdk}"/>` : ''}`;
   let layers = '';
-  (['bottom', 'base', 'top', 'outer', 'shoes'] as const).forEach(s => { const x = g[s]; if (x) layers += garment(s, x.col, i.imageUrl(x.it.imageId), cls); });
+  (['bottom', 'base', 'top', 'outer', 'shoes'] as const).forEach(s => { const x = g[s]; if (x) layers += garment(s, x.col, i.imageUrl(x.it.images[0]?.id), cls); });
   return `<svg viewBox="0 0 200 462" xmlns="http://www.w3.org/2000/svg"${i.mini ? '' : ' role="img" aria-label="المودل"'}><g transform="translate(100 0) scale(${sx} 1) translate(-100 0)">${body}${layers}</g></svg>`;
 }

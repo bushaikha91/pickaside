@@ -1,6 +1,7 @@
 import { useData, toast } from '../../store';
 import { useS, Thumb, Empty } from '../common';
 import { categoryTotals, hasUncategorized, itemCat, idleItems, mostWorn, totalPieces, wardrobeValue, wearInfo } from '../../core/selectors';
+import { allImageIds } from '../../core/images';
 import { migrate } from '../../core/migrate';
 import { todayISO } from '../../core/dates';
 import { platform } from '../../platform';
@@ -16,7 +17,7 @@ export function Stats() {
   const maxP = Math.max(1, ...catIds.map(k => categoryTotals(s, k).pieces));
   const all = s.items.map(item => ({ item, ...wearInfo(s, item.id) })).sort((a, b) => b.count - a.count);
   const exportData = async () => {
-    const ids = [...s.items.map(i => i.imageId), ...s.wears.map(w => w.photoId)].filter((x): x is string => !!x);
+    const ids = allImageIds(s);
     await platform.files.exportText(`khizanati-${todayISO()}.json`, JSON.stringify({ state: s, images: await platform.images.exportAll(ids) }));
   };
   const importData = async () => {

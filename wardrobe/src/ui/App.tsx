@@ -13,6 +13,7 @@ import { WearForm } from './sheets/WearForm';
 import { TripForm, TripView, TripPickLook } from './sheets/TripSheets';
 import { AvatarSheet } from './sheets/AvatarSheet';
 import { CategorySheet } from './sheets/CategorySheet';
+import { SetForm, SetView } from './sheets/SetSheets';
 
 const TABS: Tab[] = ['studio', 'closet', 'log', 'trips', 'stats'];
 export function App() {
@@ -32,6 +33,8 @@ export function App() {
       {sh?.k === 'tripPickLook' && <TripPickLook id={sh.id} />}
       {sh?.k === 'avatar' && <AvatarSheet />}
     {sh?.k === 'cats' && <CategorySheet />}
+      {sh?.k === 'set' && <SetForm id={sh.id} />}
+      {sh?.k === 'setView' && <SetView id={sh.id} />}
     </Boundary>
     <Dialog /><Toast /><Welcome />
   </>;

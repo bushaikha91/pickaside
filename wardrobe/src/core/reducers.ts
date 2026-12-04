@@ -1,6 +1,6 @@
 /** تحويلات نقية على الحالة: (state, ...args) => state. لا I/O ولا DOM. */
-import type { AppState, Avatar, CategoryDef, Item, Look, Trip, Wear } from './types';
-import { MAX_CATEGORY_NAME } from './constants';
+import type { AppState, Avatar, CategoryDef, Item, ItemSet, Look, Trip, Wear } from './types';
+import { MAX_CATEGORY_NAME, MIN_SET_PIECES } from './constants';
 import { uid } from './ids';
 import { todayISO } from './dates';
 
@@ -10,6 +10,7 @@ export const upsertItem = (s: AppState, it: Item): AppState => ({ ...s, items: u
 export const deleteItem = (s: AppState, id: string): AppState => ({
   ...s,
   items: s.items.filter(i => i.id !== id),
+  sets: s.sets.map(x => ({ ...x, itemIds: x.itemIds.filter(i => i !== id) })),
   looks: s.looks.map(l => ({ ...l, itemIds: l.itemIds.filter(x => x !== id) })),
   wears: s.wears.map(w => ({ ...w, itemIds: w.itemIds.filter(x => x !== id) }))
 });
@@ -24,6 +25,14 @@ export const tripRemoveLookAt = (s: AppState, tripId: string, ix: number): AppSt
 export const setPacked = (s: AppState, key: string, v: boolean): AppState => ({ ...s, packed: { ...s.packed, [key]: v } });
 export const newTrip = (): Trip => ({ id: uid(), name: '', start: todayISO(), end: todayISO(), lookIds: [] });
 export const lookById = (s: AppState, id: string): Look | undefined => s.looks.find(l => l.id === id);
+
+/* ---- الأطقم (sets) ---- */
+export type SetCheck = 'ok' | 'noName' | 'tooFew';
+export const checkSet = (x: Pick<ItemSet, 'name' | 'itemIds'>): SetCheck => !x.name.trim() ? 'noName' : new Set(x.itemIds).size < MIN_SET_PIECES ? 'tooFew' : 'ok';
+export const newSet = (): ItemSet => ({ id: uid(), name: '', itemIds: [], cat: '', notes: '' });
+export const upsertSet = (s: AppState, x: ItemSet): AppState => checkSet(x) !== 'ok' ? s : { ...s, sets: upsert(s.sets, { ...x, name: x.name.trim(), itemIds: [...new Set(x.itemIds)] }) };
+/** حذف الطقم لا يحذف قطعه */
+export const deleteSet = (s: AppState, id: string): AppState => ({ ...s, sets: s.sets.filter(x => x.id !== id) });
 
 /* ---- التصنيفات: المستخدم يضيف ويعدّل ويحذف ويرتّب بحرية ---- */
 const norm = (x: string) => x.trim().toLocaleLowerCase();
@@ -47,9 +56,18 @@ export const moveCategory = (s: AppState, id: string, dir: -1 | 1): AppState => 
 };
 export const lastCategoryId = (s: AppState) => s.categories[s.categories.length - 1]?.id ?? '';
 
+/** بيانات تجريبية: قطع + أطقم */
+export function withDemo(s: AppState): AppState {
+  const items = demoItems(), f = (n: string) => items.find(i => i.name === n)!.id;
+  const sets: ItemSet[] = [
+    { id: uid(), name: 'طقم كرة القدم', cat: 'football', notes: '', itemIds: [f('قميص المنتخب'), f('شورت رياضي'), f('جزمة رياضية')] },
+    { id: uid(), name: 'طقم الشتاء', cat: 'winter', notes: '', itemIds: [f('جاكيت جلد بني'), f('جينز كحلي'), f('حذاء جلد')] }
+  ];
+  return { ...s, items: [...s.items, ...items], sets: [...s.sets, ...sets] };
+}
 export function demoItems(): Item[] {
   const mk = (name: string, type: Item['type'], cat: Item['cat'], color: string, x: Partial<Item> = {}): Item =>
-    ({ id: uid(), name, type, cat, color, brand: '', price: null, link: '', notes: '', qty: 1, added: todayISO(), ...x });
+    ({ id: uid(), name, type, cat, color, brand: '', price: null, link: '', notes: '', qty: 1, images: [], added: todayISO(), ...x });
   return [
     mk('جاكيت جلد بني', 'outer', 'winter', '#5b4636', { brand: 'Zara', price: 450 }), mk('معطف كاميل', 'outer', 'winter', '#b89f7d'),
     mk('قميص أبيض', 'top', 'formal', '#ffffff'), mk('قميص كتان بيج', 'top', 'summer', '#d8c8ad'), mk('تيشيرت أسود', 'top', 'casual', '#2f2a26', { qty: 3 }),

@@ -2,8 +2,9 @@ import { useData, useUI, ui, openSheet, toast, ask } from '../../store';
 import { Avatar, Icon, Thumb, useS, Empty, ColorPicker, Sec } from '../common';
 import { SLOTS } from '../../core/constants';
 import { CatChips } from '../CatChips';
-import { emptySelection, itemCat, selectionFromIds, selectionIds } from '../../core/selectors';
-import { addLook, demoItems } from '../../core/reducers';
+import { SetStack } from '../sheets/SetSheets';
+import { applyIds, emptySelection, itemCat, selectionFromIds, selectionIds } from '../../core/selectors';
+import { addLook, withDemo } from '../../core/reducers';
 import { todayISO } from '../../core/dates';
 import { platform } from '../../platform';
 import { useT } from '../i18n';
@@ -32,8 +33,10 @@ export function Studio() {
         <button className="btn ghost" onClick={() => { const ids = selectionIds(sel); ids.length ? openSheet({ k: 'wear', date: todayISO(), ids }) : toast(t('buildFirst')); }}><Icon n="check" />{t('wornToday')}</button></div>
       {s.looks.length > 0 && <section style={{ marginBottom: 'var(--sp-3)' }}><Sec end={s.looks.length}>{t('myLooks')}</Sec><div className="looks">{s.looks.map(l =>
         <button key={l.id} className="look" aria-label={l.name} onClick={() => ui({ sel: selectionFromIds(s, l.itemIds), ov: {} })}><span className="minilook"><Avatar sel={selectionFromIds(s, l.itemIds)} mini /></span><span>{l.name}</span></button>)}</div></section>}
+      {s.sets.length > 0 && <section style={{ marginBottom: 'var(--sp-3)' }}><Sec end={s.sets.length}>{t('setsRow')}</Sec><div className="looks">{s.sets.map(x =>
+        <button key={x.id} className="look set-look" onClick={() => { ui({ sel: applyIds(sel, s, x.itemIds), ov: {} }); toast(t('setApplied', { n: x.name })); }}><SetStack set={x} /><span>{x.name}</span></button>)}</div></section>}
       <CatChips value={studioCat} onChange={c => ui({ studioCat: c })} />
-      {!s.items.length && <Empty icon="closet" title={t('closetEmpty')} action={<button className="btn ghost" onClick={() => { set(st => ({ ...st, items: [...st.items, ...demoItems()] })); toast(t('demoAdded')); }}>{t('loadDemo')}</button>}>{t('closetEmptyBody')}</Empty>}
+      {!s.items.length && <Empty icon="closet" title={t('closetEmpty')} action={<button className="btn ghost" onClick={() => { set(withDemo); toast(t('demoAdded')); }}>{t('loadDemo')}</button>}>{t('closetEmptyBody')}</Empty>}
       {SLOTS.map(slot => {
         const list = s.items.filter(i => i.type === slot && (studioCat === 'all' || itemCat(s, i) === studioCat));
         const cur = slot === 'acc' ? undefined : s.items.find(i => i.id === sel[slot]);
@@ -43,7 +46,7 @@ export function Studio() {
             <button aria-pressed={none} className={'th ' + (none ? 'on' : '')} onClick={() => pick(slot, null)}>{t('none')}</button>
             {list.map(i => { const on = slot === 'acc' ? sel.acc.includes(i.id) : sel[slot] === i.id; return <button key={i.id} title={i.name} aria-label={i.name} aria-pressed={on} className={'th ' + (on ? 'on' : '')} onClick={() => pick(slot, i.id)}><Thumb it={i} /></button>; })}
             <button className="th" aria-label={t('addSlot', { s: slotLabel(slot) })} onClick={() => openSheet({ k: 'item', type: slot })}><Icon n="plus" /></button></div>
-          {cur && !cur.imageId && <ColorPicker scroll value={ov[slot] ?? cur.color} onPick={c => ui({ ov: { ...ov, [slot]: c } })} />}
+          {cur && !cur.images.length && <ColorPicker scroll value={ov[slot] ?? cur.color} onPick={c => ui({ ov: { ...ov, [slot]: c } })} />}
         </div>;
       })}
     </main></>;

@@ -1,4 +1,5 @@
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { coverId } from '../core/images';
 import { useData, useUI, ui, closeSheet } from '../store';
 import { platform } from '../platform';
 import { avatarSvg } from '../core/avatar';
@@ -52,7 +53,7 @@ export function Img({ id, alt = '' }: { id?: string; alt?: string }) {
   return <>{st === 'load' && <span className="skel img-skel" aria-hidden="true" />}
     <img src={u} alt={alt} decoding="async" style={st === 'load' ? { opacity: 0 } : undefined} onLoad={() => setSt('ok')} onError={() => setSt('err')} /></>;
 }
-export const Thumb = ({ it }: { it: Item }) => it.imageId ? <Img id={it.imageId} /> : <i style={{ background: it.color }} />;
+export const Thumb = ({ it }: { it: Item }) => it.images.length ? <Img id={coverId(it)} /> : <i style={{ background: it.color }} />;
 
 export function Avatar({ sel, ov, mini }: { sel: Selection; ov?: Overrides; mini?: boolean }) {
   const s = useS(); const { t } = useT();

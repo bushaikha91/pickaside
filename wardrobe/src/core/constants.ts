@@ -1,5 +1,7 @@
 import type { CategoryDef, ItemType, Slot, HairStyle, Build } from './types';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
+export const MAX_IMAGES_PER_ITEM = 8;
+export const MIN_SET_PIECES = 2;
 export const MAX_CATEGORY_NAME = 30;
 export const TYPES: Record<ItemType, string> = {
   outer: 'جاكيت / معطف', top: 'قميص / تيشيرت', base: 'فانيلة (طبقة تحتية)',

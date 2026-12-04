@@ -4,6 +4,7 @@ import { emptySelection } from './core/selectors';
 import { emptyState, migrate } from './core/migrate';
 import { platform } from './platform';
 import { todayISO } from './core/dates';
+import { allImageIds } from './core/images';
 
 /** حالة البيانات (تُحفَظ) */
 export const useData = create<{ s: AppState; ready: boolean; set: (f: (s: AppState) => AppState) => void; replace: (s: AppState) => void }>((set, get) => ({
@@ -17,7 +18,7 @@ useData.subscribe((st, prev) => { if (st.ready && st.s !== prev.s) { clearTimeou
 
 export async function bootstrap() {
   const s = migrate(await platform.repo.load());
-  await platform.images.init([...s.items.map(i => i.imageId), ...s.wears.map(w => w.photoId)].filter((x): x is string => !!x));
+  await platform.images.init(allImageIds(s));
   useData.setState({ s, ready: true });
 }
 
@@ -25,18 +26,18 @@ export async function bootstrap() {
 export type Tab = 'studio' | 'closet' | 'log' | 'trips' | 'stats';
 export type SheetState =
   | { k: 'item'; id?: string; type?: string } | { k: 'itemView'; id: string } | { k: 'wear'; date: string; ids: string[] }
-  | { k: 'trip'; id?: string } | { k: 'tripView'; id: string } | { k: 'tripPickLook'; id: string } | { k: 'avatar' } | { k: 'cats' } | null;
+  | { k: 'trip'; id?: string } | { k: 'tripView'; id: string } | { k: 'tripPickLook'; id: string } | { k: 'avatar' } | { k: 'cats' } | { k: 'set'; id?: string } | { k: 'setView'; id: string } | null;
 export interface DialogState { title: string; input?: string; confirm: string; danger?: boolean; resolve: (v: string | boolean | null) => void }
 
 export interface UIState {
   tab: Tab; sheet: SheetState; dialog: DialogState | null; toast: string | null;
-  sel: Selection; ov: Overrides; studioCat: string; closetCat: Category | 'all'; /* '' = بدون تصنيف */ closetQ: string;
+  sel: Selection; ov: Overrides; studioCat: string; closetCat: Category | 'all'; /* '' = بدون تصنيف */ closetQ: string; closetView: 'items' | 'sets';
   calMonth: string; calSel: string;
   patch: (p: Partial<UIState>) => void;
 }
 export const useUI = create<UIState>(set => ({
   tab: 'studio', sheet: null, dialog: null, toast: null,
-  sel: emptySelection(), ov: {}, studioCat: 'all', closetCat: 'all', closetQ: '',
+  sel: emptySelection(), ov: {}, studioCat: 'all', closetCat: 'all', closetQ: '', closetView: 'items',
   calMonth: todayISO().slice(0, 7), calSel: todayISO(),
   patch: p => set(p)
 }));

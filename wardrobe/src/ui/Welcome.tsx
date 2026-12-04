@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useData, openSheet, toast } from '../store';
-import { demoItems } from '../core/reducers';
+import { withDemo } from '../core/reducers';
 import { Icon, useS } from './common';
 import { LangSwitch } from './LangSwitch';
 import { useT } from './i18n';
@@ -20,7 +20,7 @@ export function Welcome() {
     <ol>{steps.map(([i, a, b]) => <li key={i}><Icon n={i} /><div><b>{t(a)}</b><small>{t(b)}</small></div></li>)}</ol>
     <div className="btns">
       <button className="btn" onClick={() => { close(); openSheet({ k: 'item' }); }}>{t('addFirst')}</button>
-      <button className="btn line" onClick={() => { set(st => ({ ...st, items: [...st.items, ...demoItems()] })); toast(t('demoAdded')); close(); }}>{t('tryDemo')}</button>
+      <button className="btn line" onClick={() => { set(withDemo); toast(t('demoAdded')); close(); }}>{t('tryDemo')}</button>
       <button className="link-btn" style={{ alignSelf: 'center' }} onClick={close}>{t('later')}</button>
       <LangSwitch /></div></div></div>;
 }

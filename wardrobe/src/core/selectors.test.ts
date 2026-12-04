@@ -84,10 +84,51 @@ describe('التصنيفات المخصصة', () => {
   });
   it('ترحيل v1: بيانات بدون categories تأخذ الافتراضية وتحافظ على قطعها', () => {
     const m = migrate({ schemaVersion: 1, items: [{ id: 'a', name: 'x', type: 'top', cat: 'winter', color: '#ffffff', brand: '', price: null, link: '', notes: '', qty: 1, added: '2026-01-01' }] });
-    expect(m.schemaVersion).toBe(2); expect(m.categories.map(c => c.id)).toContain('winter'); expect(itemCat(m, m.items[0])).toBe('winter');
+    expect(m.schemaVersion).toBe(3); expect(m.categories.map(c => c.id)).toContain('winter'); expect(itemCat(m, m.items[0])).toBe('winter');
   });
   it('migrate ينظف تصنيفات فاسدة ولا يعيد زرع الافتراضية لو المستخدم حذفها كلها', () => {
     expect(migrate({ categories: [] }).categories).toEqual([]);
     expect(migrate({ categories: [{ id: 'a', name: 'س' }, { id: 'a', name: 'مكرر' }, { id: '', name: 'x' }, null, { id: 'b' }] }).categories).toEqual([{ id: 'a', name: 'س' }]);
+  });
+});
+
+import type { ItemImage } from './types';
+import { addImage, removeImage, setCover, coverId, allImageIds } from './images';
+import { upsertSet, deleteSet, checkSet, withDemo, newSet } from './reducers';
+import { applyIds, setPieces } from './selectors';
+describe('تعدد الصور', () => {
+  const imgs: ItemImage[] = [{ id: 'a' }, { id: 'b', label: 'خلف' }, { id: 'c', source: 'Zara' }];
+  it('الغلاف هو الأولى، وتغييره يحرّك الصورة للأول بدون فقد شي', () => {
+    expect(coverId({ images: imgs })).toBe('a'); const r = setCover(imgs, 'c');
+    expect(r.map(x => x.id)).toEqual(['c', 'a', 'b']); expect(r[0].source).toBe('Zara');
+  });
+  it('الحد الأقصى 8 صور، والحذف يرجع الغلاف للتالية', () => {
+    let l: ItemImage[] = []; for (let i = 0; i < 12; i++) l = addImage(l, { id: 'x' + i }); expect(l).toHaveLength(8);
+    expect(coverId({ images: removeImage(imgs, 'a') })).toBe('b');
+  });
+  it('allImageIds يجمع كل صور القطع وصور اللبس', () => {
+    let s = base(); s = { ...s, items: s.items.map((i, k) => k === 0 ? { ...i, images: imgs } : i) };
+    s = addWear(s, { id: 'w', date: '2026-01-01', itemIds: [], photoId: 'p', note: '' });
+    expect(allImageIds(s).sort()).toEqual(['a', 'b', 'c', 'p']);
+  });
+  it('ترحيل v2: imageId يصير images[] ويختفي الحقل القديم', () => {
+    const m = migrate({ schemaVersion: 2, items: [{ id: 'a', name: 'x', type: 'top', cat: '', color: '#ffffff', brand: '', price: null, link: '', notes: '', qty: 1, added: '2026-01-01', imageId: 'img1' }] });
+    expect(m.items[0].images).toEqual([{ id: 'img1' }]); expect('imageId' in m.items[0]).toBe(false); expect(m.sets).toEqual([]);
+  });
+});
+describe('الأطقم', () => {
+  it('الطقم يحتاج اسم وقطعتين على الأقل', () => {
+    expect(checkSet({ name: '', itemIds: ['a', 'b'] })).toBe('noName'); expect(checkSet({ name: 'x', itemIds: ['a', 'a'] })).toBe('tooFew'); expect(checkSet({ name: 'x', itemIds: ['a', 'b'] })).toBe('ok');
+    const s = base(); expect(upsertSet(s, { ...newSet(), name: 'x', itemIds: ['a'] })).toBe(s);
+  });
+  it('حذف الطقم يبقي القطع، وحذف قطعة يشيلها من الأطقم', () => {
+    let s = withDemo(base()); const set = s.sets[0]; const piece = set.itemIds[0]; const n = s.items.length;
+    s = deleteItem(s, piece); expect(s.sets[0].itemIds).not.toContain(piece);
+    s = deleteSet(s, set.id); expect(s.sets.find(x => x.id === set.id)).toBeUndefined(); expect(s.items).toHaveLength(n - 1);
+  });
+  it('تطبيق طقم فوق تركيب: يستبدل الخانات المتأثرة فقط', () => {
+    const s = withDemo(emptyState()); const set = s.sets.find(x => x.name === 'طقم الشتاء')!; const shirt = s.items.find(i => i.name === 'قميص أبيض')!;
+    const cur = { ...selectionFromIds(s, [shirt.id]) }; const r = applyIds(cur, s, set.itemIds);
+    expect(r.top).toBe(shirt.id); expect(r.outer).toBeTruthy(); expect(r.bottom).toBeTruthy(); expect(setPieces(s, set)).toHaveLength(3);
   });
 });

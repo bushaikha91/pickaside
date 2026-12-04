@@ -21,14 +21,37 @@ export interface Wear { id: string; date: string; itemIds: string[]; photoId?: s
 export interface Trip { id: string; name: string; start: string; end: string; lookIds: string[] }
 export interface Avatar { skin: string; hair: HairStyle; hairColor: string; build: Build }
 
+/** سجل الأحداث: إضافة فقط. التصحيح يكون بحدث معوّض لا بتعديل أو حذف. */
+export type EventType =
+  | 'ITEM_CREATED' | 'ITEM_WORN' | 'ITEM_RETURNED' | 'ITEM_LOCATION_CHANGED' | 'ITEM_ADDED_TO_LAUNDRY' | 'ITEM_REMOVED_FROM_LAUNDRY'
+  | 'WASH_STARTED' | 'WASH_COMPLETED' | 'ITEM_IRONED' | 'ITEM_PACKED' | 'ITEM_UNPACKED' | 'TAG_LINKED' | 'TAG_DETECTED' | 'TAG_NOT_DETECTED'
+  | 'BODY_MEASUREMENTS_UPDATED' | 'ITEM_FIT_UPDATED' | 'OUTFIT_PLANNED' | 'OUTFIT_WORN' | 'WEAR_VOIDED' | 'DEVICE_CONNECTED' | 'DEVICE_DISCONNECTED';
+export type EventSource = 'manual' | 'inferred' | 'device';
+export interface AppEvent {
+  id: string; type: EventType; ts: string;
+  itemId?: string; pieceId?: string; deviceId?: string; zoneId?: string;
+  source: EventSource; /** 0..1، للأحداث المستنتجة */ confidence?: number; confirmed: boolean;
+  /** مفتاح منع التكرار: حدثان بنفس المفتاح يُحسبان حدثاً واحداً (إعادة المحاولة، أحداث متأخرة) */
+  key: string; meta?: Record<string, string | number | boolean | null>;
+}
 /** وسم إلكتروني مربوط بقطعة فعلية. ليس معرّفاً أساسياً: قد يتلف أو يُستبدل. لا يحمل بيانات شخصية. */
 export interface TagAssignment { id: string; tech: 'nfc' | 'uhf'; identifier: string; active: boolean; assignedAt: string }
 /** قطعة فعلية. الـ Item هو المنتج/الموديل، وعدد القطع = Item.qty. المعرّف دائم. */
-export interface Piece { id: string; itemId: string; tags: TagAssignment[] }
+export interface Piece { id: string; itemId: string; tags: TagAssignment[]; status: PieceStatus; /** قسم «الملابس غير المناسبة حالياً»: تبقى في الكبت وتُستبعد من التنسيقات اليومية */ dormant: boolean }
+
+export type Location = 'in_closet' | 'out_of_closet' | 'laundry_basket' | 'in_washer' | 'drying' | 'external_laundry' | 'tailor' | 'travel_bag' | 'other' | 'unknown';
+export type Cleanliness = 'clean' | 'worn_rewearable' | 'needs_wash' | 'washing' | 'needs_drying' | 'needs_ironing' | 'unknown';
+export type FitState = 'fits' | 'slightly_tight' | 'too_tight' | 'slightly_loose' | 'too_loose' | 'retry' | 'unknown';
+export type Lifecycle = 'owned' | 'lent' | 'for_sale' | 'sold' | 'donated' | 'archived';
+/** أين جاءت القيمة: default = افتراض لم يؤكده أحد، manual = المستخدم، inferred/device = استنتاج يحتاج تأكيداً */
+export type StatusSource = 'default' | 'manual' | 'inferred' | 'device';
+export interface Tracked<T> { value: T; source: StatusSource; at: string }
+/** أربع حالات منفصلة. التوفر (availability) لا يُخزَّن، يُحسب منها. */
+export interface PieceStatus { location: Tracked<Location>; cleanliness: Tracked<Cleanliness>; fit: Tracked<FitState>; lifecycle: Tracked<Lifecycle> }
 
 export interface AppState {
   schemaVersion: number;
-  avatar: Avatar; categories: CategoryDef[]; items: Item[]; pieces: Piece[]; sets: ItemSet[]; looks: Look[]; wears: Wear[]; trips: Trip[];
+  avatar: Avatar; categories: CategoryDef[]; items: Item[]; pieces: Piece[]; events: AppEvent[]; sets: ItemSet[]; looks: Look[]; wears: Wear[]; trips: Trip[];
   packed: Record<string, boolean>;
 }
 export interface Selection { outer: string | null; top: string | null; base: string | null; bottom: string | null; shoes: string | null; acc: string[] }

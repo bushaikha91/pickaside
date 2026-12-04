@@ -1,5 +1,6 @@
 import { SCHEMA_VERSION } from './constants';
 import { cleanPieces, syncPieces } from './pieces';
+import { cleanEvents, backfillWearEvents } from './events';
 import type { AppState } from './types';
 import { SKINS, HAIR_COLORS, DEFAULT_CATEGORIES } from './constants';
 import type { CategoryDef, Item, ItemImage, ItemSet } from './types';
@@ -8,7 +9,7 @@ export const emptyState = (): AppState => ({
   schemaVersion: SCHEMA_VERSION,
   avatar: { skin: SKINS[1], hair: 'short', hairColor: HAIR_COLORS[1], build: 'regular' },
   categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
-  items: [], pieces: [], sets: [], looks: [], wears: [], trips: [], packed: {}
+  items: [], pieces: [], events: [], sets: [], looks: [], wears: [], trips: [], packed: {}
 });
 
 /** أي بيانات قادمة من التخزين أو الاستيراد تمر من هنا. أضف خطوة لكل رفع للـ schemaVersion. */
@@ -30,6 +31,7 @@ export function migrate(raw: unknown): AppState {
     wears: Array.isArray(r.wears) ? r.wears : [],
     trips: Array.isArray(r.trips) ? r.trips : [],
     pieces: Array.isArray(r.pieces) ? cleanPieces(r.pieces) : [],
+    events: Array.isArray(r.events) ? cleanEvents(r.events) : backfillWearEvents(Array.isArray(r.wears) ? r.wears : []),
     packed: r.packed && typeof r.packed === 'object' ? r.packed : {}
   };
   return syncPieces(out);

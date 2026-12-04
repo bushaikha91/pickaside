@@ -4,10 +4,15 @@ import { MAX_CATEGORY_NAME, MIN_SET_PIECES } from './constants';
 import { uid } from './ids';
 import { todayISO } from './dates';
 import { syncPieces } from './pieces';
+import { appendEvent, recordWear, voidWear } from './events';
 
 const upsert = <T extends { id: string }>(list: T[], x: T) => list.some(i => i.id === x.id) ? list.map(i => i.id === x.id ? x : i) : [...list, x];
 
-export const upsertItem = (s: AppState, it: Item): AppState => syncPieces({ ...s, items: upsert(s.items, it) });
+export const upsertItem = (s: AppState, it: Item): AppState => {
+  const isNew = !s.items.some(i => i.id === it.id);
+  const n = syncPieces({ ...s, items: upsert(s.items, it) });
+  return isNew ? appendEvent(n, { type: 'ITEM_CREATED', itemId: it.id, key: `created:${it.id}` }) : n;
+};
 export const deleteItem = (s: AppState, id: string): AppState => syncPieces({
   ...s,
   items: s.items.filter(i => i.id !== id),
@@ -16,8 +21,9 @@ export const deleteItem = (s: AppState, id: string): AppState => syncPieces({
   wears: s.wears.map(w => ({ ...w, itemIds: w.itemIds.filter(x => x !== id) }))
 });
 export const addLook = (s: AppState, name: string, itemIds: string[]): AppState => ({ ...s, looks: [...s.looks, { id: uid(), name, itemIds }] });
-export const addWear = (s: AppState, w: Wear): AppState => ({ ...s, wears: [...s.wears, w] });
-export const deleteWear = (s: AppState, id: string): AppState => ({ ...s, wears: s.wears.filter(w => w.id !== id) });
+export const addWear = (s: AppState, w: Wear): AppState => recordWear({ ...s, wears: [...s.wears, w] }, w);
+/** حذف سجل لبس يبقي أحداثه في السجل ويضيف حدثاً معوّضاً (WEAR_VOIDED). */
+export const deleteWear = (s: AppState, id: string): AppState => { const w = s.wears.find(x => x.id === id); const n = { ...s, wears: s.wears.filter(x => x.id !== id) }; return w ? voidWear(n, w) : n; };
 export const setAvatar = (s: AppState, a: Partial<Avatar>): AppState => ({ ...s, avatar: { ...s.avatar, ...a } });
 export const upsertTrip = (s: AppState, t: Trip): AppState => ({ ...s, trips: upsert(s.trips, t) });
 export const deleteTrip = (s: AppState, id: string): AppState => ({ ...s, trips: s.trips.filter(t => t.id !== id) });

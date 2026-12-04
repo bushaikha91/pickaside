@@ -42,3 +42,26 @@ describe('pieces', () => {
     expect(m.pieces).toHaveLength(1); expect(m.pieces[0].id).toBe('q'); expect(m.pieces[0].tags).toEqual([]);
   });
 });
+
+import { addWear, deleteWear } from './reducers';
+import { activeWornEvents, eventsOf, appendEvent } from './events';
+describe('events', () => {
+  it('creating an item logs ITEM_CREATED once', () => {
+    let s = upsertItem(emptyState(), item('a')); s = upsertItem(s, { ...item('a'), name: 'x' });
+    expect(s.events.filter(e => e.type === 'ITEM_CREATED')).toHaveLength(1);
+  });
+  it('wear logs outfit + per-item events; delete voids without losing history', () => {
+    let s = upsertItem(upsertItem(emptyState(), item('a')), item('b'));
+    s = addWear(s, { id: 'w1', date: '2026-02-01', itemIds: ['a', 'b'], note: '' });
+    expect(eventsOf(s, 'a', 'ITEM_WORN')).toHaveLength(1); expect(activeWornEvents(s)).toHaveLength(2);
+    s = deleteWear(s, 'w1'); expect(s.wears).toHaveLength(0); expect(s.events.filter(e => e.type === 'ITEM_WORN')).toHaveLength(2); expect(activeWornEvents(s)).toHaveLength(0);
+  });
+  it('dedupes by key (retries, late delivery)', () => {
+    const s = emptyState(); const a = appendEvent(s, { type: 'TAG_DETECTED', key: 'k1', source: 'device', confidence: 0.6 }); const b = appendEvent(a, { type: 'TAG_DETECTED', key: 'k1', source: 'device' });
+    expect(b.events).toHaveLength(1); expect(a.events[0].confirmed).toBe(false);
+  });
+  it('v3 migration backfills wear events', () => {
+    const m = migrate({ schemaVersion: 3, items: [item('a')], wears: [{ id: 'w', date: '2026-01-02', itemIds: ['a'], note: '' }] });
+    expect(activeWornEvents(m)).toHaveLength(1); expect(migrate(JSON.parse(JSON.stringify(m))).events).toHaveLength(m.events.length);
+  });
+});

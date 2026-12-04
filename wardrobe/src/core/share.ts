@@ -2,6 +2,7 @@
 import type { AppState, Item, ItemType, Look, Wear } from './types';
 import { itemMap, setPieces } from './selectors';
 import { uid } from './ids';
+import { syncPieces } from './pieces';
 import { todayISO } from './dates';
 
 export type ShareKind = 'item' | 'set' | 'look' | 'wear';
@@ -42,7 +43,7 @@ export function importShared(s: AppState, p: SharePayload, imageIdFor: (path: st
     id: uid(), name: x.name, type: x.type, cat: catByName.get(x.category.trim().toLowerCase()) ?? '', color: x.color, brand: x.brand, price: x.price, link: x.link, notes: x.notes, qty: x.qty || 1,
     images: x.images.flatMap(im => { const id = im.path ? imageIdFor(im.path) : undefined; return id ? [{ id, ...(im.label ? { label: im.label } : {}), ...(im.source ? { source: im.source } : {}) }] : []; }), added: todayISO()
   }));
-  const ids = created.map(i => i.id); let st: AppState = { ...s, items: [...s.items, ...created] };
+  const ids = created.map(i => i.id); let st: AppState = syncPieces({ ...s, items: [...s.items, ...created] });
   if (p.kind === 'set' && ids.length >= 2) st = { ...st, sets: [...st.sets, { id: uid(), name: p.title, itemIds: ids, cat: '', notes: '' }] };
   if (p.kind === 'look' && ids.length) st = { ...st, looks: [...st.looks, { id: uid(), name: p.title, itemIds: ids } as Look] };
   return { state: st, itemIds: ids };

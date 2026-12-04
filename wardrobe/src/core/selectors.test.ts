@@ -84,7 +84,7 @@ describe('التصنيفات المخصصة', () => {
   });
   it('ترحيل v1: بيانات بدون categories تأخذ الافتراضية وتحافظ على قطعها', () => {
     const m = migrate({ schemaVersion: 1, items: [{ id: 'a', name: 'x', type: 'top', cat: 'winter', color: '#ffffff', brand: '', price: null, link: '', notes: '', qty: 1, added: '2026-01-01' }] });
-    expect(m.schemaVersion).toBe(3); expect(m.categories.map(c => c.id)).toContain('winter'); expect(itemCat(m, m.items[0])).toBe('winter');
+    expect(m.schemaVersion).toBe(4); expect(m.categories.map(c => c.id)).toContain('winter'); expect(itemCat(m, m.items[0])).toBe('winter');
   });
   it('migrate ينظف تصنيفات فاسدة ولا يعيد زرع الافتراضية لو المستخدم حذفها كلها', () => {
     expect(migrate({ categories: [] }).categories).toEqual([]);

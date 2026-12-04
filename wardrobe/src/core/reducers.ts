@@ -3,11 +3,12 @@ import type { AppState, Avatar, CategoryDef, Item, ItemSet, Look, Trip, Wear } f
 import { MAX_CATEGORY_NAME, MIN_SET_PIECES } from './constants';
 import { uid } from './ids';
 import { todayISO } from './dates';
+import { syncPieces } from './pieces';
 
 const upsert = <T extends { id: string }>(list: T[], x: T) => list.some(i => i.id === x.id) ? list.map(i => i.id === x.id ? x : i) : [...list, x];
 
-export const upsertItem = (s: AppState, it: Item): AppState => ({ ...s, items: upsert(s.items, it) });
-export const deleteItem = (s: AppState, id: string): AppState => ({
+export const upsertItem = (s: AppState, it: Item): AppState => syncPieces({ ...s, items: upsert(s.items, it) });
+export const deleteItem = (s: AppState, id: string): AppState => syncPieces({
   ...s,
   items: s.items.filter(i => i.id !== id),
   sets: s.sets.map(x => ({ ...x, itemIds: x.itemIds.filter(i => i !== id) })),
@@ -63,7 +64,7 @@ export function withDemo(s: AppState): AppState {
     { id: uid(), name: 'طقم كرة القدم', cat: 'football', notes: '', itemIds: [f('قميص المنتخب'), f('شورت رياضي'), f('جزمة رياضية')] },
     { id: uid(), name: 'طقم الشتاء', cat: 'winter', notes: '', itemIds: [f('جاكيت جلد بني'), f('جينز كحلي'), f('حذاء جلد')] }
   ];
-  return { ...s, items: [...s.items, ...items], sets: [...s.sets, ...sets] };
+  return syncPieces({ ...s, items: [...s.items, ...items], sets: [...s.sets, ...sets] });
 }
 export function demoItems(): Item[] {
   const mk = (name: string, type: Item['type'], cat: Item['cat'], color: string, x: Partial<Item> = {}): Item =>

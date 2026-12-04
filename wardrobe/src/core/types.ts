@@ -21,9 +21,14 @@ export interface Wear { id: string; date: string; itemIds: string[]; photoId?: s
 export interface Trip { id: string; name: string; start: string; end: string; lookIds: string[] }
 export interface Avatar { skin: string; hair: HairStyle; hairColor: string; build: Build }
 
+/** وسم إلكتروني مربوط بقطعة فعلية. ليس معرّفاً أساسياً: قد يتلف أو يُستبدل. لا يحمل بيانات شخصية. */
+export interface TagAssignment { id: string; tech: 'nfc' | 'uhf'; identifier: string; active: boolean; assignedAt: string }
+/** قطعة فعلية. الـ Item هو المنتج/الموديل، وعدد القطع = Item.qty. المعرّف دائم. */
+export interface Piece { id: string; itemId: string; tags: TagAssignment[] }
+
 export interface AppState {
   schemaVersion: number;
-  avatar: Avatar; categories: CategoryDef[]; items: Item[]; sets: ItemSet[]; looks: Look[]; wears: Wear[]; trips: Trip[];
+  avatar: Avatar; categories: CategoryDef[]; items: Item[]; pieces: Piece[]; sets: ItemSet[]; looks: Look[]; wears: Wear[]; trips: Trip[];
   packed: Record<string, boolean>;
 }
 export interface Selection { outer: string | null; top: string | null; base: string | null; bottom: string | null; shoes: string | null; acc: string[] }

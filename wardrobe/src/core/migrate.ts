@@ -1,4 +1,5 @@
 import { SCHEMA_VERSION } from './constants';
+import { cleanPieces, syncPieces } from './pieces';
 import type { AppState } from './types';
 import { SKINS, HAIR_COLORS, DEFAULT_CATEGORIES } from './constants';
 import type { CategoryDef, Item, ItemImage, ItemSet } from './types';
@@ -7,7 +8,7 @@ export const emptyState = (): AppState => ({
   schemaVersion: SCHEMA_VERSION,
   avatar: { skin: SKINS[1], hair: 'short', hairColor: HAIR_COLORS[1], build: 'regular' },
   categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
-  items: [], sets: [], looks: [], wears: [], trips: [], packed: {}
+  items: [], pieces: [], sets: [], looks: [], wears: [], trips: [], packed: {}
 });
 
 /** أي بيانات قادمة من التخزين أو الاستيراد تمر من هنا. أضف خطوة لكل رفع للـ schemaVersion. */
@@ -17,7 +18,8 @@ export function migrate(raw: unknown): AppState {
   const r = raw as Partial<AppState>;
   // v2 → v3: Item.imageId → Item.images[]، وأُضيفت sets.
   // v1 → v2: التصنيفات صارت بيانات. بيانات v1 ما فيها categories فتُزرع الافتراضية (معرّفاتها نفس معرّفات v1).
-  return {
+  // v3 → v4: سجل القطع الفعلية (Piece) لكل Item بعدد qty، بمعرّفات دائمة.
+  const out: AppState = {
     ...base, ...r,
     schemaVersion: SCHEMA_VERSION,
     avatar: { ...base.avatar, ...(r.avatar ?? {}) },
@@ -27,8 +29,10 @@ export function migrate(raw: unknown): AppState {
     looks: Array.isArray(r.looks) ? r.looks : [],
     wears: Array.isArray(r.wears) ? r.wears : [],
     trips: Array.isArray(r.trips) ? r.trips : [],
+    pieces: Array.isArray(r.pieces) ? cleanPieces(r.pieces) : [],
     packed: r.packed && typeof r.packed === 'object' ? r.packed : {}
   };
+  return syncPieces(out);
 }
 
 function cleanCategories(list: unknown[]): CategoryDef[] {

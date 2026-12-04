@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useData, useUI, ui, type Tab } from '../store';
+import { useT } from './i18n';
 import { Icon, Toast, Dialog, Boundary, Splash } from './common';
 import { Welcome } from './Welcome';
 import { Studio } from './views/Studio';
@@ -11,14 +13,15 @@ import { WearForm } from './sheets/WearForm';
 import { TripForm, TripView, TripPickLook } from './sheets/TripSheets';
 import { AvatarSheet } from './sheets/AvatarSheet';
 
-const TABS: [Tab, string][] = [['studio', 'الاستوديو'], ['closet', 'الخزانة'], ['log', 'يومياتي'], ['trips', 'الرحلات'], ['stats', 'ملخص']];
+const TABS: Tab[] = ['studio', 'closet', 'log', 'trips', 'stats'];
 export function App() {
-  const ready = useData(d => d.ready); const tab = useUI(s => s.tab); const sh = useUI(s => s.sheet);
+  const { t, lang, rtl } = useT(); const ready = useData(d => d.ready); const tab = useUI(s => s.tab); const sh = useUI(s => s.sheet);
+  useEffect(() => { const h = document.documentElement; h.lang = lang; h.dir = rtl ? 'rtl' : 'ltr'; document.title = t('appName'); }, [lang, rtl, t]);
   if (!ready) return <Splash />;
   const V = { studio: Studio, closet: Closet, log: Log, trips: Trips, stats: Stats }[tab];
   return <>
     <Boundary key={tab}><V /></Boundary>
-    <nav className="tabs" aria-label="التنقل الرئيسي">{TABS.map(([k, l]) => <button key={k} className={k === tab ? 'on' : ''} aria-current={k === tab ? 'page' : undefined} onClick={() => { ui({ tab: k }); scrollTo(0, 0); }}><Icon n={k} /><span>{l}</span></button>)}</nav>
+    <nav className="tabs" aria-label={t('tabsLabel')}>{TABS.map(k => <button key={k} className={k === tab ? 'on' : ''} aria-current={k === tab ? 'page' : undefined} onClick={() => { ui({ tab: k }); scrollTo(0, 0); }}><Icon n={k} /><span>{t('tab.' + k)}</span></button>)}</nav>
     <Boundary sheet key={sh ? sh.k : 'none'}>
       {sh?.k === 'item' && <ItemForm id={sh.id} type={sh.type} />}
       {sh?.k === 'itemView' && <ItemView id={sh.id} />}

@@ -1,3 +1,5 @@
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
 @import '@fontsource/reem-kufi/arabic-400.css';
 @import '@fontsource/reem-kufi/latin-400.css';
 @import '@fontsource/tajawal/latin-300.css';
@@ -237,3 +239,14 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .welcome li div{line-height:1.5}
 .row.wrap>.btn{flex:1 1 auto}
+
+/* ---------- الإنجليزية (LTR): خط عناوين لاتيني، الباقي منطقي يتبدّل تلقائياً ---------- */
+html[lang=en]{--font-display:'Cormorant Garamond','Reem Kufi',Georgia,serif}
+html[lang=en] .top h1{font-size:30px;font-weight:500;letter-spacing:.01em}
+html[lang=en] .panel h2,html[lang=en] .empty h2,html[lang=en] .state h2{font-size:24px;font-weight:500}
+html[lang=en] .welcome h1{font-size:44px;font-weight:500}
+html[lang=en] .cal-nav b{font-size:24px;font-weight:500}
+html[lang=en] .stat b{font-size:40px;font-weight:500}
+html[lang=en] .btn,html[lang=en] .chip{letter-spacing:.01em}
+html[lang=en] .sec{letter-spacing:.04em;text-transform:uppercase;font-size:var(--fs-12)}
+.seg{display:flex;gap:var(--sp-2)}.seg .chip{flex:1;justify-content:center}

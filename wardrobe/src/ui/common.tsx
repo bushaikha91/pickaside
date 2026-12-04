@@ -5,6 +5,7 @@ import { avatarSvg } from '../core/avatar';
 import { itemMap } from '../core/selectors';
 import type { Item, Overrides, Selection } from '../core/types';
 import { PALETTE } from '../core/constants';
+import { useT } from './i18n';
 
 export const useS = () => useData(d => d.s);
 
@@ -43,26 +44,28 @@ export const Skel = ({ w, h, r, style }: { w?: number | string; h?: number | str
   <span className="skel" aria-hidden="true" style={{ width: w, height: h, borderRadius: r, ...style }} />;
 
 export function Img({ id, alt = '' }: { id?: string; alt?: string }) {
+  const { t } = useT();
   const u = platform.images.url(id); const [st, setSt] = useState<'load' | 'ok' | 'err'>('load');
   useEffect(() => setSt('load'), [u]);
   if (!u) return null;
-  if (st === 'err') return <span className="img-fail" role="img" aria-label="تعذّر عرض الصورة"><Icon n="box" /></span>;
+  if (st === 'err') return <span className="img-fail" role="img" aria-label={t('imgFail')}><Icon n="box" /></span>;
   return <>{st === 'load' && <span className="skel img-skel" aria-hidden="true" />}
     <img src={u} alt={alt} decoding="async" style={st === 'load' ? { opacity: 0 } : undefined} onLoad={() => setSt('ok')} onError={() => setSt('err')} /></>;
 }
 export const Thumb = ({ it }: { it: Item }) => it.imageId ? <Img id={it.imageId} /> : <i style={{ background: it.color }} />;
 
 export function Avatar({ sel, ov, mini }: { sel: Selection; ov?: Overrides; mini?: boolean }) {
-  const s = useS();
-  const html = useMemo(() => avatarSvg({ avatar: s.avatar, items: itemMap(s), selection: sel, overrides: ov, imageUrl: id => platform.images.url(id), mini }), [s, sel, ov, mini]);
+  const s = useS(); const { t } = useT();
+  const html = useMemo(() => avatarSvg({ avatar: s.avatar, items: itemMap(s), selection: sel, overrides: ov, imageUrl: id => platform.images.url(id), mini }).replace('aria-label="المودل"', `aria-label="${t('avatarLabel')}"`), [s, sel, ov, mini, t]);
   return <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-export function ErrorState({ onRetry, title = 'تعذّر عرض هذه الشاشة' }: { onRetry?: () => void; title?: string }) {
+export function ErrorState({ onRetry, title }: { onRetry?: () => void; title?: string }) {
+  const { t } = useT();
   return <div className="state" role="alert"><div className="state-ico"><Icon n="alert" /></div>
-    <h2>{title}</h2><p>حدث خلل غير متوقع. جرّب مرة ثانية، وإن تكرر أعد فتح التطبيق.</p>
-    <div className="row" style={{ justifyContent: 'center' }}>{onRetry && <button className="btn" onClick={onRetry}>إعادة المحاولة</button>}
-      <button className="btn line" onClick={() => location.reload()}>إعادة فتح التطبيق</button></div></div>;
+    <h2>{title ?? t('errTitle')}</h2><p>{t('errBody')}</p>
+    <div className="row" style={{ justifyContent: 'center' }}>{onRetry && <button className="btn" onClick={onRetry}>{t('retry')}</button>}
+      <button className="btn line" onClick={() => location.reload()}>{t('reopen')}</button></div></div>;
 }
 export class Boundary extends Component<{ children: ReactNode; sheet?: boolean }, { err: boolean }> {
   state = { err: false };
@@ -77,11 +80,11 @@ export class Boundary extends Component<{ children: ReactNode; sheet?: boolean }
 
 /** شاشة التحميل الأولى. إن لم تجهز البيانات خلال 8 ثوانٍ تتحول لحالة خطأ. */
 export function Splash() {
-  const [late, setLate] = useState(false);
+  const { t } = useT(); const [late, setLate] = useState(false);
   useEffect(() => { const t = setTimeout(() => setLate(true), 8000); return () => clearTimeout(t); }, []);
-  if (late) return <main><ErrorState title="تعذّر فتح خزانتك" onRetry={() => location.reload()} /></main>;
-  return <div aria-busy="true" aria-label="جاري التحميل">
-    <header className="top"><h1>خزانتي</h1><Skel w={44} h={44} r="var(--r-ctl)" /></header>
+  if (late) return <main><ErrorState title={t('errOpen')} onRetry={() => location.reload()} /></main>;
+  return <div aria-busy="true" aria-label={t('loading')}>
+    <header className="top"><h1>{t('appName')}</h1><Skel w={44} h={44} r="var(--r-ctl)" /></header>
     <main><Skel h="min(52dvh,440px)" r={24} style={{ display: 'block', marginBottom: 16 }} />
       <div className="row" style={{ marginBottom: 16 }}><Skel w={132} h={44} r="var(--r-ctl)" /><Skel w={120} h={44} r="var(--r-ctl)" /></div>
       <div className="row" style={{ gap: 8 }}>{[0, 1, 2, 3].map(i => <Skel key={i} w={64} h={64} r="var(--r-ctl)" />)}</div></main>
@@ -99,7 +102,7 @@ export function Sheet({ children, onClose = closeSheet }: { children: ReactNode;
     <div className="panel" role="dialog" aria-modal="true" tabIndex={-1} ref={ref}><span className="grabber" aria-hidden="true" />{children}</div></div>;
 }
 export function Dialog() {
-  const d = useUI(s => s.dialog); const [v, setV] = useState('');
+  const { t } = useT(); const d = useUI(s => s.dialog); const [v, setV] = useState('');
   useEffect(() => setV(d?.input ?? ''), [d]);
   const done = (r: string | boolean | null) => { ui({ dialog: null }); d?.resolve(r); };
   useEffect(() => { if (!d) return; const h = (e: KeyboardEvent) => { if (e.key === 'Escape') { ui({ dialog: null }); d.resolve(null); } }; addEventListener('keydown', h); return () => removeEventListener('keydown', h); }, [d]);
@@ -107,7 +110,7 @@ export function Dialog() {
   return <div className="sheet dlg"><div className="panel" role="alertdialog" aria-modal="true" aria-label={d.title}><h2>{d.title}</h2>
     {d.input !== undefined && <input type="text" autoFocus value={v} onChange={e => setV(e.target.value)} style={{ marginBottom: 16 }} />}
     <div className="row"><button className={'btn ' + (d.danger ? 'danger' : '')} style={{ flex: 1 }} onClick={() => done(d.input !== undefined ? v : true)}>{d.confirm}</button>
-      <button className="btn line" onClick={() => done(null)}>إلغاء</button></div></div></div>;
+      <button className="btn line" onClick={() => done(null)}>{t('cancel')}</button></div></div></div>;
 }
 export const Toast = () => { const t = useUI(s => s.toast); return t ? <div className="toast" role="status" aria-live="polite">{t}</div> : null; };
 

@@ -1,0 +1,107 @@
+import { create } from 'zustand';
+import type { Build, Category, HairStyle, ItemType, Slot } from '../core/types';
+
+/* لغتان: العربية (RTL) والإنجليزية (LTR). التخزين داخل الجلسة فقط (لا منفذ تفضيلات في platform)،
+   والافتراضي: الإنجليزية إذا كانت لغة الجهاز إنجليزية، وإلا العربية. */
+export type Lang = 'ar' | 'en';
+const initial = (): Lang => (typeof navigator !== 'undefined' && /^en/i.test(navigator.language || '') ? 'en' : 'ar');
+export const useLang = create<{ lang: Lang; set: (l: Lang) => void }>(set => ({ lang: initial(), set: lang => set({ lang }) }));
+
+type Str = string | ((p: Record<string, string | number>) => string);
+
+const D: Record<string, { ar: Str; en: Str }> = {
+  appName: { ar: 'خزانتي', en: 'My Closet' },
+  tabsLabel: { ar: 'التنقل الرئيسي', en: 'Main navigation' },
+  'tab.studio': { ar: 'الاستوديو', en: 'Studio' }, 'tab.closet': { ar: 'الخزانة', en: 'Closet' }, 'tab.log': { ar: 'يومياتي', en: 'Journal' },
+  'tab.trips': { ar: 'الرحلات', en: 'Trips' }, 'tab.stats': { ar: 'ملخص', en: 'Summary' },
+  loading: { ar: 'جاري التحميل', en: 'Loading' },
+  errTitle: { ar: 'تعذّر عرض هذه الشاشة', en: "This screen couldn't load" }, errOpen: { ar: 'تعذّر فتح خزانتك', en: "Couldn't open your closet" },
+  errBody: { ar: 'حدث خلل غير متوقع. جرّب مرة ثانية، وإن تكرر أعد فتح التطبيق.', en: 'Something went wrong. Try again, and if it keeps happening, reopen the app.' },
+  retry: { ar: 'إعادة المحاولة', en: 'Try again' }, reopen: { ar: 'إعادة فتح التطبيق', en: 'Reopen app' },
+  imgFail: { ar: 'تعذّر عرض الصورة', en: "Image couldn't load" }, avatarLabel: { ar: 'المودل', en: 'Model' },
+  cancel: { ar: 'إلغاء', en: 'Cancel' }, save: { ar: 'حفظ', en: 'Save' }, del: { ar: 'حذف', en: 'Delete' }, close: { ar: 'إغلاق', en: 'Close' }, edit: { ar: 'تعديل', en: 'Edit' },
+  done: { ar: 'تم', en: 'Done' }, all: { ar: 'الكل', en: 'All' }, none: { ar: 'بدون', en: 'None' }, later: { ar: 'لاحقاً', en: 'Later' }, category: { ar: 'التصنيف', en: 'Category' },
+  // welcome
+  welcomeLabel: { ar: 'مرحباً بك في خزانتي', en: 'Welcome to My Closet' }, welcomeSub: { ar: 'خزانة ملابسك، مرتّبة وهادئة.', en: 'Your wardrobe, calm and in order.' },
+  'w1.t': { ar: 'أضف قطعك', en: 'Add your pieces' }, 'w1.d': { ar: 'صوّرها أو ارفعها، ونحسّن الصورة تلقائياً', en: 'Photograph or upload them; we tidy the photo for you' },
+  'w2.t': { ar: 'ركّب لوكك', en: 'Build your look' }, 'w2.d': { ar: 'جرّب القطع على المودل واحفظ ما يعجبك', en: 'Try pieces on the model and save what you like' },
+  'w3.t': { ar: 'سجّل لبسك', en: 'Log what you wear' }, 'w3.d': { ar: 'تابع ما لبسته وما نسيته في الخزانة', en: 'Track what you wore and what you forgot' },
+  addFirst: { ar: 'إضافة أول قطعة', en: 'Add your first piece' }, tryDemo: { ar: 'تجربة ببيانات تجريبية', en: 'Try with sample data' }, demoAdded: { ar: 'تمت إضافة بيانات تجريبية', en: 'Sample data added' },
+  loadDemo: { ar: 'تحميل بيانات تجريبية', en: 'Load sample data' },
+  // studio
+  editModel: { ar: 'تعديل المودل', en: 'Edit model' }, clearSel: { ar: 'مسح التركيب', en: 'Clear outfit' }, saveLook: { ar: 'حفظ اللوك', en: 'Save look' }, wornToday: { ar: 'لبسته اليوم', en: 'Wore it today' },
+  myLooks: { ar: 'لوكاتي المحفوظة', en: 'Saved looks' }, closetEmpty: { ar: 'خزانتك فاضية', en: 'Your closet is empty' },
+  closetEmptyBody: { ar: 'أضف قطعك من تبويب «الخزانة»، أو جرّب التطبيق ببيانات تجريبية.', en: 'Add pieces from the Closet tab, or try the app with sample data.' },
+  pickOne: { ar: 'اختر قطعة واحدة على الأقل', en: 'Pick at least one piece' }, lookName: { ar: 'اسم اللوك', en: 'Look name' }, lookSaved: { ar: 'تم حفظ اللوك', en: 'Look saved' },
+  buildFirst: { ar: 'ركّب لوكاً أولاً', en: 'Build a look first' }, lookDefault: { ar: p => `لوك ${p.n}`, en: p => `Look ${p.n}` },
+  pieceCount: { ar: p => `${p.n} قطعة`, en: p => `${p.n} ${Number(p.n) === 1 ? 'piece' : 'pieces'}` }, addSlot: { ar: p => `إضافة ${p.s}`, en: p => `Add ${p.s}` },
+  // closet
+  addPiece: { ar: 'إضافة قطعة', en: 'Add a piece' }, search: { ar: 'بحث', en: 'Search' }, searchPh: { ar: 'ابحث بالاسم أو الماركة', en: 'Search by name or brand' },
+  noMatch: { ar: 'ما لقينا شي', en: 'Nothing found' }, noMatchBody: { ar: 'جرّب كلمة ثانية أو تصنيفاً آخر.', en: 'Try another word or category.' }, clearSearch: { ar: 'مسح البحث', en: 'Clear search' },
+  firstPieceBody: { ar: 'ابدأ بأول قطعة، وبعدها ركّبها في الاستوديو.', en: 'Start with your first piece, then style it in the Studio.' },
+  wornInfo: { ar: p => `لبسته ${p.n} ${Number(p.n) === 1 ? 'مرة' : 'مرات'}`, en: p => `Worn ${p.n} ${Number(p.n) === 1 ? 'time' : 'times'}` },
+  // log
+  logWear: { ar: 'سجّل لبس', en: 'Log an outfit' }, logBtn: { ar: 'سجّل', en: 'Log' }, prevMonth: { ar: 'الشهر السابق', en: 'Previous month' }, nextMonth: { ar: 'الشهر التالي', en: 'Next month' },
+  hasEntry: { ar: '، فيه سجل', en: ', has an entry' }, nPieces: { ar: p => `${p.n} قطع`, en: p => `${p.n} ${Number(p.n) === 1 ? 'piece' : 'pieces'}` },
+  delEntry: { ar: 'حذف السجل', en: 'Delete entry' }, delEntryQ: { ar: 'حذف هذا السجل؟', en: 'Delete this entry?' }, noWear: { ar: 'ما سجلت لبس في هذا اليوم.', en: 'Nothing logged for this day.' },
+  // trips
+  newTrip: { ar: 'رحلة جديدة', en: 'New trip' }, tripsEmpty: { ar: 'ما عندك رحلات بعد', en: 'No trips yet' },
+  tripsEmptyBody: { ar: 'اختر لوكات كل يوم، ويطلع لك ملخص بالقطع اللي تحتاج تاخذها.', en: "Pick looks for each day and get a summary of what to pack." },
+  lookCount: { ar: p => `${p.n} لوك`, en: p => `${p.n} ${Number(p.n) === 1 ? 'look' : 'looks'}` }, trip: { ar: 'رحلة', en: 'Trip' },
+  editTrip: { ar: 'تعديل الرحلة', en: 'Edit trip' }, tripName: { ar: 'اسم الرحلة / الوجهة', en: 'Trip name / destination' }, tripPh: { ar: 'مثال: لندن', en: 'e.g. London' },
+  from: { ar: 'من', en: 'From' }, to: { ar: 'إلى', en: 'To' }, looksN: { ar: p => `اللوكات (${p.n})`, en: p => `Looks (${p.n})` }, remove: { ar: 'إزالة', en: 'Remove' },
+  removeLook: { ar: p => `إزالة ${p.n}`, en: p => `Remove ${p.n}` }, addLook: { ar: 'إضافة لوك', en: 'Add a look' }, saveLooksFirst: { ar: 'احفظ لوكات من الاستوديو أولاً.', en: 'Save looks from the Studio first.' },
+  packSummary: { ar: 'ملخص الحقيبة', en: 'Packing summary' }, totalPieces: { ar: 'قطعة إجمالاً', en: 'pieces total' }, looksLbl: { ar: 'لوك', en: 'looks' }, repeats: { ar: 'قطع مكررة بين اللوكات', en: 'pieces repeated across looks' },
+  packList: { ar: 'قائمة التجهيز', en: 'Packing list' }, inNLooks: { ar: p => `في ${p.n} لوكات`, en: p => `in ${p.n} looks` }, delTrip: { ar: 'حذف الرحلة', en: 'Delete trip' }, delTripQ: { ar: 'حذف الرحلة؟', en: 'Delete this trip?' },
+  addLookToTrip: { ar: 'أضف لوك للرحلة', en: 'Add a look to the trip' }, edit2: { ar: 'تعديل', en: 'Edit' },
+  // stats
+  statsTitle: { ar: 'الملخص', en: 'Summary' }, statsEmpty: { ar: 'ما في أرقام بعد', en: 'No numbers yet' }, statsEmptyBody: { ar: 'أضف قطعك وسجّل لبسك، وبتظهر هنا ملخصات هادئة عن خزانتك.', en: 'Add pieces and log outfits to see calm summaries of your closet here.' },
+  importBackup: { ar: 'استيراد نسخة احتياطية', en: 'Import a backup' }, totalLbl: { ar: 'إجمالي القطع', en: 'Total pieces' }, daysLbl: { ar: 'أيام مسجّلة', en: 'Days logged' }, valueLbl: { ar: 'قيمة الخزانة', en: 'Closet value' },
+  byCat: { ar: 'حسب التصنيف', en: 'By category' }, kinds: { ar: p => `${p.n} صنف`, en: p => `${p.n} ${Number(p.n) === 1 ? 'kind' : 'kinds'}` }, dupes: { ar: p => `${p.n} مكرر`, en: p => `${p.n} duplicated` },
+  idleTitle: { ar: 'ما لبستها من زمان (٣٠ يوم+)', en: "Haven't worn in a while (30+ days)" }, never: { ar: 'ما لبستها', en: 'Never worn' }, daysAgo: { ar: p => `قبل ${p.n} يوم`, en: p => `${p.n} ${Number(p.n) === 1 ? 'day' : 'days'} ago` },
+  idleNone: { ar: 'كل قطعك مستخدمة مؤخراً.', en: 'All your pieces were worn recently.' }, mostWorn: { ar: 'الأكثر لبساً', en: 'Most worn' }, mostNone: { ar: 'سجّل لبسك اليومي لتظهر الإحصائيات.', en: 'Log what you wear to see statistics.' },
+  allPieces: { ar: 'كل القطع وعدد مرات لبسها', en: 'All pieces and times worn' }, noPieces: { ar: 'لا توجد قطع.', en: 'No pieces.' }, myData: { ar: 'بياناتي', en: 'My data' },
+  exportBackup: { ar: 'تصدير نسخة احتياطية', en: 'Export a backup' }, importShort: { ar: 'استيراد', en: 'Import' }, imported: { ar: 'تم الاستيراد', en: 'Imported' }, badFile: { ar: 'ملف غير صالح', en: 'Invalid file' },
+  language: { ar: 'اللغة', en: 'Language' }, langCard: { ar: 'اللغة / Language', en: 'Language / اللغة' },
+  timesN: { ar: p => `${p.n} ${Number(p.n) === 1 ? 'مرة' : 'مرات'}`, en: p => `${p.n} ${Number(p.n) === 1 ? 'time' : 'times'}` },
+  // item sheets
+  newItem: { ar: 'قطعة جديدة', en: 'New piece' }, editItem: { ar: 'تعديل القطعة', en: 'Edit piece' }, photoTitle: { ar: 'صورة المنتج', en: 'Product photo' }, uploadShoot: { ar: 'رفع / تصوير', en: 'Upload / shoot' },
+  fetchUrlBtn: { ar: 'جلب من رابط', en: 'Fetch from link' }, imgUrlLabel: { ar: 'رابط الصورة', en: 'Image link' }, imgUrlPh: { ar: 'الصق رابط الصورة المباشر', en: 'Paste a direct image link' },
+  enhance: { ar: 'تحسين تلقائي (إزالة الخلفية + ظل)', en: 'Auto-enhance (remove background + shadow)' }, enhancing: { ar: 'جاري تحسين الصورة…', en: 'Enhancing photo…' },
+  pasteUrl: { ar: 'الصق رابط الصورة', en: 'Paste the image link' }, blocked: { ar: 'الموقع يمنع جلب الصورة. نزّلها وارفعها يدوياً', en: 'That site blocks image fetching. Download it and upload manually.' },
+  nameLbl: { ar: 'الاسم', en: 'Name' }, namePh: { ar: 'مثال: جاكيت جلد بني', en: 'e.g. Brown leather jacket' }, typeLbl: { ar: 'النوع', en: 'Type' }, colorLbl: { ar: 'اللون', en: 'Color' }, customColor: { ar: 'لون مخصص', en: 'Custom color' },
+  qtyLbl: { ar: 'العدد', en: 'Quantity' }, moreTitle: { ar: 'تفاصيل إضافية (اختياري)', en: 'More details (optional)' }, brandLbl: { ar: 'الماركة', en: 'Brand' }, priceLbl: { ar: 'السعر', en: 'Price' },
+  linkLbl: { ar: 'رابط المنتج', en: 'Product link' }, notesLbl: { ar: 'ملاحظات / معلومات القطعة', en: 'Notes / details' }, nameFirst: { ar: 'اكتب اسم القطعة', en: 'Enter a name for the piece' }, saved: { ar: 'تم الحفظ', en: 'Saved' },
+  delItemQ: { ar: 'حذف هذه القطعة؟', en: 'Delete this piece?' }, currency: { ar: p => `${p.n} درهم`, en: p => `AED ${p.n}` }, qtyPill: { ar: p => `العدد ${p.n}`, en: p => `Qty ${p.n}` },
+  productLink: { ar: 'رابط المنتج', en: 'Product link' }, notWornYet: { ar: 'ما لبسته للحين', en: 'Not worn yet' }, lastWorn: { ar: p => `آخر مرة ${p.d}`, en: p => `last on ${p.d}` }, tryInStudio: { ar: 'جرّبه في الاستوديو', en: 'Try in Studio' },
+  // wear form
+  wearTitle: { ar: 'سجّل لبس يوم', en: 'Log an outfit' }, dateLbl: { ar: 'التاريخ', en: 'Date' }, piecesN: { ar: p => `القطع (${p.n})`, en: p => `Pieces (${p.n})` }, myPhoto: { ar: 'صورتي بهذا اللوك (اختياري)', en: 'My photo in this look (optional)' },
+  pickPhoto: { ar: 'اختر / صوّر', en: 'Choose / shoot' }, noteLbl: { ar: 'ملاحظة', en: 'Note' }, notePh: { ar: 'مناسبة، مكان…', en: 'Occasion, place…' }, addPiecesFirst: { ar: 'أضف قطعاً للخزانة أولاً', en: 'Add pieces to your closet first' },
+  pickPieces: { ar: 'اختر القطع التي لبستها', en: 'Pick the pieces you wore' }, wearLogged: { ar: 'تم تسجيل اللبس', en: 'Outfit logged' },
+  // avatar sheet
+  myModel: { ar: 'مودلي', en: 'My model' }, skin: { ar: 'لون البشرة', en: 'Skin tone' }, build: { ar: 'الجسم', en: 'Build' }, hair: { ar: 'الشعر', en: 'Hair' }, hairColor: { ar: 'لون الشعر', en: 'Hair color' }
+};
+const LISTS = {
+  cat: { casual: ['كاجوال', 'Casual'], winter: ['شتوية', 'Winter'], summer: ['صيفية', 'Summer'], formal: ['رسمي', 'Formal'], sport: ['رياضية', 'Sport'], football: ['كرة قدم', 'Football'], underwear: ['داخلية', 'Underwear'] },
+  type: { outer: ['جاكيت / معطف', 'Jacket / Coat'], top: ['قميص / تيشيرت', 'Shirt / T-shirt'], base: ['فانيلة (طبقة تحتية)', 'Undershirt (base layer)'], bottom: ['بنطلون / شورت', 'Trousers / Shorts'], shoes: ['حذاء', 'Shoes'], acc: ['إكسسوار', 'Accessory'], under: ['ملابس داخلية', 'Underwear'] },
+  typeShort: { outer: ['جاكيت', 'Jacket'], top: ['قميص', 'Shirt'], base: ['فانيلة', 'Undershirt'], bottom: ['بنطلون', 'Trousers'], shoes: ['حذاء', 'Shoes'], acc: ['إكسسوار', 'Accessory'], under: ['داخلية', 'Underwear'] },
+  slot: { outer: ['جاكيت', 'Jacket'], top: ['قميص', 'Shirt'], base: ['فانيلة', 'Undershirt'], bottom: ['بنطلون', 'Trousers'], shoes: ['حذاء', 'Shoes'], acc: ['إكسسوار', 'Accessories'] },
+  build: { slim: ['نحيف', 'Slim'], regular: ['متوسط', 'Regular'], broad: ['عريض', 'Broad'] },
+  hairStyle: { none: ['بدون', 'None'], buzz: ['حليق خفيف', 'Buzz cut'], short: ['قصير', 'Short'], medium: ['متوسط', 'Medium'], long: ['طويل', 'Long'] }
+} as const;
+const DAYS = { ar: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
+
+export type TFn = (k: string, p?: Record<string, string | number>) => string;
+const make = (lang: Lang): TFn => (k, p = {}) => { const e = D[k]; if (!e) return k; const v = e[lang]; return typeof v === 'function' ? v(p) : v; };
+const fns: Record<Lang, TFn> = { ar: make('ar'), en: make('en') };
+export const tr: TFn = (k, p) => fns[useLang.getState().lang](k, p);
+export function useT() {
+  const lang = useLang(s => s.lang);
+  const t = fns[lang]; const i = lang === 'ar' ? 0 : 1;
+  return {
+    t, lang, rtl: lang === 'ar',
+    cat: (c: Category) => LISTS.cat[c][i], type: (c: ItemType) => LISTS.type[c][i], typeShort: (c: ItemType) => LISTS.typeShort[c][i], slot: (c: Slot) => LISTS.slot[c][i],
+    build: (c: Build) => LISTS.build[c][i], hairStyle: (c: HairStyle) => LISTS.hairStyle[c][i], days: DAYS[lang],
+    list: <K extends keyof typeof LISTS>(k: K) => Object.fromEntries(Object.entries(LISTS[k]).map(([key, v]) => [key, (v as readonly string[])[i]])) as Record<string, string>
+  };
+}

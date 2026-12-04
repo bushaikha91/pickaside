@@ -1,0 +1,15 @@
+/* Design tokens — المصمم يملك هذا الملف (راجع docs/DESIGN_BRIEF.md) */
+:root{
+  --white:#fff;--ivory:#fbf8f2;
+  --greige-100:#f3ece0;--greige-200:#e9dfcd;--greige-300:#d8c8ad;--greige-400:#b9a68a;--greige-500:#9a8567;--greige-600:#7d6648;--greige-800:#43362a;--greige-900:#2b231c;
+  --champagne:#c9b28a;--sage:#8a9a82;--clay:#a85d4f;
+  --bg:var(--greige-100);--card:var(--ivory);--ink:var(--greige-800);--muted:#8c7f70;--line:#e4d9c8;--accent:var(--greige-600);--accent-soft:var(--greige-200);--danger:var(--clay);
+  --r-card:20px;--r-ctl:14px;--shadow:0 8px 28px rgba(88,66,38,.08);
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-6:24px;--sp-8:32px;
+  --ease:cubic-bezier(.2,.8,.2,1);--dur:220ms;
+  --font:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
+  /* ملمس: يتحكم به المصمم. opacity=0 يلغيه */
+  --tex-opacity:.045;
+  --tex-paper:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .18  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--tex-opacity:0}}

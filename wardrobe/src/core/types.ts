@@ -1,0 +1,23 @@
+export type ItemType = 'outer' | 'top' | 'base' | 'bottom' | 'shoes' | 'acc' | 'under';
+export type Category = 'casual' | 'winter' | 'summer' | 'formal' | 'sport' | 'football' | 'underwear';
+export type Slot = 'outer' | 'top' | 'base' | 'bottom' | 'shoes' | 'acc';
+export type HairStyle = 'none' | 'buzz' | 'short' | 'medium' | 'long';
+export type Build = 'slim' | 'regular' | 'broad';
+
+export interface Item {
+  id: string; name: string; type: ItemType; cat: Category; color: string;
+  brand: string; price: number | null; link: string; notes: string; qty: number;
+  imageId?: string; added: string;
+}
+export interface Look { id: string; name: string; itemIds: string[] }
+export interface Wear { id: string; date: string; itemIds: string[]; photoId?: string; note: string }
+export interface Trip { id: string; name: string; start: string; end: string; lookIds: string[] }
+export interface Avatar { skin: string; hair: HairStyle; hairColor: string; build: Build }
+
+export interface AppState {
+  schemaVersion: number;
+  avatar: Avatar; items: Item[]; looks: Look[]; wears: Wear[]; trips: Trip[];
+  packed: Record<string, boolean>;
+}
+export interface Selection { outer: string | null; top: string | null; base: string | null; bottom: string | null; shoes: string | null; acc: string[] }
+export type Overrides = Partial<Record<Slot, string>>;

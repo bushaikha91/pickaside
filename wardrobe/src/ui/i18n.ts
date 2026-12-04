@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import type { Build, Category, HairStyle, ItemType, Slot } from '../core/types';
+import { categoryName } from '../core/selectors';
+import { useData } from '../store';
 
 /* لغتان: العربية (RTL) والإنجليزية (LTR). التخزين داخل الجلسة فقط (لا منفذ تفضيلات في platform)،
    والافتراضي: الإنجليزية إذا كانت لغة الجهاز إنجليزية، وإلا العربية. */
@@ -78,11 +80,21 @@ const D: Record<string, { ar: Str; en: Str }> = {
   wearTitle: { ar: 'سجّل لبس يوم', en: 'Log an outfit' }, dateLbl: { ar: 'التاريخ', en: 'Date' }, piecesN: { ar: p => `القطع (${p.n})`, en: p => `Pieces (${p.n})` }, myPhoto: { ar: 'صورتي بهذا اللوك (اختياري)', en: 'My photo in this look (optional)' },
   pickPhoto: { ar: 'اختر / صوّر', en: 'Choose / shoot' }, noteLbl: { ar: 'ملاحظة', en: 'Note' }, notePh: { ar: 'مناسبة، مكان…', en: 'Occasion, place…' }, addPiecesFirst: { ar: 'أضف قطعاً للخزانة أولاً', en: 'Add pieces to your closet first' },
   pickPieces: { ar: 'اختر القطع التي لبستها', en: 'Pick the pieces you wore' }, wearLogged: { ar: 'تم تسجيل اللبس', en: 'Outfit logged' },
+  // التصنيفات المخصصة
+  manageCats: { ar: 'تعديل التصنيفات', en: 'Edit categories' }, catsTitle: { ar: 'تصنيفاتي', en: 'My categories' },
+  catsHint: { ar: 'أضف أو عدّل أو احذف أو رتّب تصنيفاتك زي ما تبغى. حذف تصنيف ما يحذف قطعك.', en: 'Add, rename, delete or reorder categories as you like. Deleting one never deletes your pieces.' },
+  newCatPh: { ar: 'اسم تصنيف جديد', en: 'New category name' }, addCat: { ar: 'إضافة', en: 'Add' }, newCatOpt: { ar: '＋ تصنيف جديد…', en: '＋ New category…' },
+  newCatTitle: { ar: 'تصنيف جديد', en: 'New category' }, uncat: { ar: 'بدون تصنيف', en: 'Uncategorized' },
+  catDup: { ar: 'هذا التصنيف موجود', en: 'That category already exists' }, catEmpty: { ar: 'اكتب اسم التصنيف', en: 'Enter a category name' },
+  catAdded: { ar: 'تمت إضافة التصنيف', en: 'Category added' }, catDeleted: { ar: 'تم حذف التصنيف', en: 'Category deleted' },
+  catUp: { ar: 'تحريك لفوق', en: 'Move up' }, catDown: { ar: 'تحريك لتحت', en: 'Move down' }, catRename: { ar: 'اسم التصنيف', en: 'Category name' }, catDelete: { ar: 'حذف التصنيف', en: 'Delete category' },
+  delCatQ: { ar: p => `حذف تصنيف «${p.name}»؟`, en: p => `Delete “${p.name}”?` },
+  delCatKeep: { ar: p => `${p.n} قطعة فيه ما تنحذف، تصير بدون تصنيف.`, en: p => `Its ${p.n} ${Number(p.n) === 1 ? 'piece stays' : 'pieces stay'} and become uncategorized.` },
+  uncatCount: { ar: p => `${p.n} قطعة بدون تصنيف`, en: p => `${p.n} uncategorized ${Number(p.n) === 1 ? 'piece' : 'pieces'}` }, noCats: { ar: 'ما عندك تصنيفات. أضف أول واحد فوق.', en: 'No categories yet. Add your first one above.' },
   // avatar sheet
   myModel: { ar: 'مودلي', en: 'My model' }, skin: { ar: 'لون البشرة', en: 'Skin tone' }, build: { ar: 'الجسم', en: 'Build' }, hair: { ar: 'الشعر', en: 'Hair' }, hairColor: { ar: 'لون الشعر', en: 'Hair color' }
 };
 const LISTS = {
-  cat: { casual: ['كاجوال', 'Casual'], winter: ['شتوية', 'Winter'], summer: ['صيفية', 'Summer'], formal: ['رسمي', 'Formal'], sport: ['رياضية', 'Sport'], football: ['كرة قدم', 'Football'], underwear: ['داخلية', 'Underwear'] },
   type: { outer: ['جاكيت / معطف', 'Jacket / Coat'], top: ['قميص / تيشيرت', 'Shirt / T-shirt'], base: ['فانيلة (طبقة تحتية)', 'Undershirt (base layer)'], bottom: ['بنطلون / شورت', 'Trousers / Shorts'], shoes: ['حذاء', 'Shoes'], acc: ['إكسسوار', 'Accessory'], under: ['ملابس داخلية', 'Underwear'] },
   typeShort: { outer: ['جاكيت', 'Jacket'], top: ['قميص', 'Shirt'], base: ['فانيلة', 'Undershirt'], bottom: ['بنطلون', 'Trousers'], shoes: ['حذاء', 'Shoes'], acc: ['إكسسوار', 'Accessory'], under: ['داخلية', 'Underwear'] },
   slot: { outer: ['جاكيت', 'Jacket'], top: ['قميص', 'Shirt'], base: ['فانيلة', 'Undershirt'], bottom: ['بنطلون', 'Trousers'], shoes: ['حذاء', 'Shoes'], acc: ['إكسسوار', 'Accessories'] },
@@ -100,7 +112,7 @@ export function useT() {
   const t = fns[lang]; const i = lang === 'ar' ? 0 : 1;
   return {
     t, lang, rtl: lang === 'ar',
-    cat: (c: Category) => LISTS.cat[c][i], type: (c: ItemType) => LISTS.type[c][i], typeShort: (c: ItemType) => LISTS.typeShort[c][i], slot: (c: Slot) => LISTS.slot[c][i],
+    cat: (c: Category) => categoryName(useData.getState().s.categories, c, lang === 'en') || t('uncat'), type: (c: ItemType) => LISTS.type[c][i], typeShort: (c: ItemType) => LISTS.typeShort[c][i], slot: (c: Slot) => LISTS.slot[c][i],
     build: (c: Build) => LISTS.build[c][i], hairStyle: (c: HairStyle) => LISTS.hairStyle[c][i], days: DAYS[lang],
     list: <K extends keyof typeof LISTS>(k: K) => Object.fromEntries(Object.entries(LISTS[k]).map(([key, v]) => [key, (v as readonly string[])[i]])) as Record<string, string>
   };

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useData, useUI, ui, closeSheet, toast, ask, openSheet } from '../../store';
 import { ColorPicker, Icon, Img, Sheet, Skel, useS } from '../common';
-import { CATS, TYPES } from '../../core/constants';
+import { TYPES } from '../../core/constants';
 import { useT } from '../i18n';
 import { deleteItem, upsertItem } from '../../core/reducers';
 import { selectionFromIds, wearInfo } from '../../core/selectors';
@@ -9,14 +9,21 @@ import { todayISO } from '../../core/dates';
 import { fmtLong, fmtShort } from '../fmt';
 import { uid } from '../../core/ids';
 import { platform } from '../../platform';
-import type { Category, Item, ItemType } from '../../core/types';
+import type { Item, ItemType } from '../../core/types';
+import { createCategory } from '../catActions';
+
+const NEW = '__new__';
 
 export function ItemForm({ id, type }: { id?: string; type?: string }) {
   const { t, cat, type: typeLabel } = useT(); const s = useS(); const set = useData(d => d.set);
   const orig = s.items.find(i => i.id === id);
-  const [d, setD] = useState<Item>(() => orig ?? { id: uid(), name: '', type: (type as ItemType) || 'top', cat: 'casual', color: '#8b6f4e', brand: '', price: null, link: '', notes: '', qty: 1, added: todayISO() });
+  const [d, setD] = useState<Item>(() => orig ?? { id: uid(), name: '', type: (type as ItemType) || 'top', cat: useData.getState().s.categories[0]?.id ?? '', color: '#8b6f4e', brand: '', price: null, link: '', notes: '', qty: 1, added: todayISO() });
   const [url, setUrl] = useState(''); const [enh, setEnh] = useState(true); const [busy, setBusy] = useState(false);
   const created = useRef<string[]>([]); // صور أُنشئت في هذه الجلسة (تُحذف عند الإلغاء)
+  const newCat = async () => {
+    const name = await ask({ title: t('newCatTitle'), input: '', confirm: t('addCat') });
+    if (typeof name === 'string') { const id = createCategory(name); if (id) setD(x => ({ ...x, cat: id })); }
+  };
   const up = <K extends keyof Item>(k: K, v: Item[K]) => setD(x => ({ ...x, [k]: v }));
   const setImage = async (blob: Blob | null) => {
     if (!blob) return; setBusy(true);
@@ -49,7 +56,7 @@ export function ItemForm({ id, type }: { id?: string; type?: string }) {
         {busy ? <><Skel w="100%" h={140} r={0} /><span className="muted" style={{ position: 'absolute' }}>{t('enhancing')}</span></> : d.imageId && <div className="img-wrap"><Img id={d.imageId} /></div>}</div>}</div>
     <label className="f"><span>{t('nameLbl')}</span><input type="text" value={d.name} onChange={e => up('name', e.target.value)} placeholder={t('namePh')} /></label>
     <div className="row" style={{ alignItems: 'flex-start' }}><label className="f" style={{ flex: 1 }}><span>{t('typeLbl')}</span><div className="sel"><select value={d.type} onChange={e => up('type', e.target.value as ItemType)}>{Object.keys(TYPES).map(k => <option key={k} value={k}>{typeLabel(k as ItemType)}</option>)}</select><Icon n="down" /></div></label>
-      <label className="f" style={{ flex: 1 }}><span>{t('category')}</span><div className="sel"><select value={d.cat} onChange={e => up('cat', e.target.value as Category)}>{Object.keys(CATS).map(k => <option key={k} value={k}>{cat(k as Category)}</option>)}</select><Icon n="down" /></div></label></div>
+      <label className="f" style={{ flex: 1 }}><span>{t('category')}</span><div className="sel"><select value={s.categories.some(c => c.id === d.cat) ? d.cat : ''} onChange={e => e.target.value === NEW ? void newCat() : up('cat', e.target.value)}><option value="">{t('uncat')}</option>{s.categories.map(c => <option key={c.id} value={c.id}>{cat(c.id)}</option>)}<option value={NEW}>{t('newCatOpt')}</option></select><Icon n="down" /></div></label></div>
     <div className="f" style={{ display: 'block', marginBottom: 'var(--sp-3)' }}><span style={{ display: 'block', fontSize: 'var(--fs-14)', marginBottom: 6 }}>{t('colorLbl')}</span><div className="row wrap" style={{ gap: 0 }}><ColorPicker value={d.color} onPick={c => up('color', c)} /><input type="color" value={d.color} onChange={e => up('color', e.target.value)} aria-label={t('customColor')} /></div></div>
     <label className="f" style={{ width: 120 }}><span>{t('qtyLbl')}</span><input type="number" inputMode="numeric" min={1} value={d.qty} onChange={e => up('qty', +e.target.value)} /></label>
     <details className="more" open={hasMore}><summary><span>{t('moreTitle')}</span><Icon n="down" /></summary><div>

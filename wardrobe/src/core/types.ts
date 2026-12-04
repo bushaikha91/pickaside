@@ -1,5 +1,7 @@
 export type ItemType = 'outer' | 'top' | 'base' | 'bottom' | 'shoes' | 'acc' | 'under';
-export type Category = 'casual' | 'winter' | 'summer' | 'formal' | 'sport' | 'football' | 'underwear';
+/** معرّف تصنيف. التصنيفات بيانات يضيفها المستخدم ويحذفها؛ '' = بدون تصنيف. */
+export type Category = string;
+export interface CategoryDef { id: string; name: string; nameEn?: string }
 export type Slot = 'outer' | 'top' | 'base' | 'bottom' | 'shoes' | 'acc';
 export type HairStyle = 'none' | 'buzz' | 'short' | 'medium' | 'long';
 export type Build = 'slim' | 'regular' | 'broad';
@@ -16,7 +18,7 @@ export interface Avatar { skin: string; hair: HairStyle; hairColor: string; buil
 
 export interface AppState {
   schemaVersion: number;
-  avatar: Avatar; items: Item[]; looks: Look[]; wears: Wear[]; trips: Trip[];
+  avatar: Avatar; categories: CategoryDef[]; items: Item[]; looks: Look[]; wears: Wear[]; trips: Trip[];
   packed: Record<string, boolean>;
 }
 export interface Selection { outer: string | null; top: string | null; base: string | null; bottom: string | null; shoes: string | null; acc: string[] }

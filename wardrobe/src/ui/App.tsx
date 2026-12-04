@@ -12,6 +12,7 @@ import { ItemForm, ItemView } from './sheets/ItemSheets';
 import { WearForm } from './sheets/WearForm';
 import { TripForm, TripView, TripPickLook } from './sheets/TripSheets';
 import { AvatarSheet } from './sheets/AvatarSheet';
+import { CategorySheet } from './sheets/CategorySheet';
 
 const TABS: Tab[] = ['studio', 'closet', 'log', 'trips', 'stats'];
 export function App() {
@@ -30,6 +31,7 @@ export function App() {
       {sh?.k === 'tripView' && <TripView id={sh.id} />}
       {sh?.k === 'tripPickLook' && <TripPickLook id={sh.id} />}
       {sh?.k === 'avatar' && <AvatarSheet />}
+    {sh?.k === 'cats' && <CategorySheet />}
     </Boundary>
     <Dialog /><Toast /><Welcome />
   </>;

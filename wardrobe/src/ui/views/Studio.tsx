@@ -1,7 +1,8 @@
 import { useData, useUI, ui, openSheet, toast, ask } from '../../store';
 import { Avatar, Icon, Thumb, useS, Empty, ColorPicker, Sec } from '../common';
-import { CATS, SLOTS } from '../../core/constants';
-import { emptySelection, selectionFromIds, selectionIds } from '../../core/selectors';
+import { SLOTS } from '../../core/constants';
+import { CatChips } from '../CatChips';
+import { emptySelection, itemCat, selectionFromIds, selectionIds } from '../../core/selectors';
 import { addLook, demoItems } from '../../core/reducers';
 import { todayISO } from '../../core/dates';
 import { platform } from '../../platform';
@@ -9,7 +10,7 @@ import { useT } from '../i18n';
 import type { Slot } from '../../core/types';
 
 export function Studio() {
-  const { t, cat, slot: slotLabel } = useT(); const s = useS(); const { sel, ov, studioCat } = useUI(); const set = useData(d => d.set);
+  const { t, slot: slotLabel } = useT(); const s = useS(); const { sel, ov, studioCat } = useUI(); const set = useData(d => d.set);
   const pick = (slot: Slot, id: string | null) => {
     platform.haptics.tap();
     const next = { ...sel, acc: [...sel.acc] };
@@ -31,10 +32,10 @@ export function Studio() {
         <button className="btn ghost" onClick={() => { const ids = selectionIds(sel); ids.length ? openSheet({ k: 'wear', date: todayISO(), ids }) : toast(t('buildFirst')); }}><Icon n="check" />{t('wornToday')}</button></div>
       {s.looks.length > 0 && <section style={{ marginBottom: 'var(--sp-3)' }}><Sec end={s.looks.length}>{t('myLooks')}</Sec><div className="looks">{s.looks.map(l =>
         <button key={l.id} className="look" aria-label={l.name} onClick={() => ui({ sel: selectionFromIds(s, l.itemIds), ov: {} })}><span className="minilook"><Avatar sel={selectionFromIds(s, l.itemIds)} mini /></span><span>{l.name}</span></button>)}</div></section>}
-      <div className="chips" role="group" aria-label={t('category')}>{['all', ...Object.keys(CATS)].map(c => <button key={c} aria-pressed={studioCat === c} className={'chip ' + (studioCat === c ? 'on' : '')} onClick={() => ui({ studioCat: c })}>{c === 'all' ? t('all') : cat(c as keyof typeof CATS)}</button>)}</div>
+      <CatChips value={studioCat} onChange={c => ui({ studioCat: c })} />
       {!s.items.length && <Empty icon="closet" title={t('closetEmpty')} action={<button className="btn ghost" onClick={() => { set(st => ({ ...st, items: [...st.items, ...demoItems()] })); toast(t('demoAdded')); }}>{t('loadDemo')}</button>}>{t('closetEmptyBody')}</Empty>}
       {SLOTS.map(slot => {
-        const list = s.items.filter(i => i.type === slot && (studioCat === 'all' || i.cat === studioCat));
+        const list = s.items.filter(i => i.type === slot && (studioCat === 'all' || itemCat(s, i) === studioCat));
         const cur = slot === 'acc' ? undefined : s.items.find(i => i.id === sel[slot]);
         const none = slot === 'acc' ? !sel.acc.length : !sel[slot];
         return <div className="slotrow" key={slot}><Sec end={t('pieceCount', { n: list.length })}>{slotLabel(slot)}</Sec>

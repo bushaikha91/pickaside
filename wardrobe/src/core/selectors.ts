@@ -1,4 +1,4 @@
-import type { AppState, Category, Item, ItemType, Look, Selection, Trip } from './types';
+import type { AppState, Category, CategoryDef, Item, ItemType, Look, Selection, Trip } from './types';
 import { IDLE_DAYS } from './constants';
 import { daysBetween } from './dates';
 
@@ -41,10 +41,17 @@ export function idleItems(s: AppState, today: string, minDays = IDLE_DAYS): Idle
 export const mostWorn = (s: AppState, n = 5) =>
   s.items.map(item => ({ item, ...wearInfo(s, item.id) })).filter(r => r.count > 0).sort((a, b) => b.count - a.count).slice(0, n);
 
+/** تصنيف القطعة الفعلي. معرّف محذوف/غير موجود = '' (بدون تصنيف) */
+export const itemCat = (s: AppState, i: Item): Category => (s.categories.some(c => c.id === i.cat) ? i.cat : '');
+export const hasUncategorized = (s: AppState) => s.items.some(i => itemCat(s, i) === '');
+export const categoryName = (cats: CategoryDef[], id: Category, en: boolean): string => {
+  const c = cats.find(x => x.id === id); return c ? (en && c.nameEn ? c.nameEn : c.name) : '';
+};
 export function categoryTotals(s: AppState, cat: Category) {
-  const items = s.items.filter(i => i.cat === cat);
+  const items = s.items.filter(i => itemCat(s, i) === cat);
   return { kinds: items.length, pieces: items.reduce((a, i) => a + (i.qty || 1), 0), duplicated: items.filter(i => i.qty > 1).length };
 }
-export const totalPieces = (s: AppState, cat?: Category) => s.items.filter(i => !cat || i.cat === cat).reduce((a, i) => a + (i.qty || 1), 0);
+/** cat = undefined → الكل، '' → بدون تصنيف */
+export const totalPieces = (s: AppState, cat?: Category) => s.items.filter(i => cat === undefined || itemCat(s, i) === cat).reduce((a, i) => a + (i.qty || 1), 0);
 export const wardrobeValue = (s: AppState) => s.items.reduce((a, i) => a + (i.price ?? 0) * (i.qty || 1), 0);
 export const lookItems = (s: AppState, l: Look) => { const m = itemMap(s); return l.itemIds.map(id => m.get(id)).filter((x): x is Item => !!x); };

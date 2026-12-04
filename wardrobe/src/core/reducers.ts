@@ -1,5 +1,6 @@
 /** تحويلات نقية على الحالة: (state, ...args) => state. لا I/O ولا DOM. */
-import type { AppState, Avatar, Item, Look, Trip, Wear } from './types';
+import type { AppState, Avatar, CategoryDef, Item, Look, Trip, Wear } from './types';
+import { MAX_CATEGORY_NAME } from './constants';
 import { uid } from './ids';
 import { todayISO } from './dates';
 
@@ -23,6 +24,28 @@ export const tripRemoveLookAt = (s: AppState, tripId: string, ix: number): AppSt
 export const setPacked = (s: AppState, key: string, v: boolean): AppState => ({ ...s, packed: { ...s.packed, [key]: v } });
 export const newTrip = (): Trip => ({ id: uid(), name: '', start: todayISO(), end: todayISO(), lookIds: [] });
 export const lookById = (s: AppState, id: string): Look | undefined => s.looks.find(l => l.id === id);
+
+/* ---- التصنيفات: المستخدم يضيف ويعدّل ويحذف ويرتّب بحرية ---- */
+const norm = (x: string) => x.trim().toLocaleLowerCase();
+const clash = (cats: CategoryDef[], name: string, exceptId?: string) => cats.some(c => c.id !== exceptId && (norm(c.name) === norm(name) || (!!c.nameEn && norm(c.nameEn) === norm(name))));
+export type CategoryCheck = 'ok' | 'empty' | 'duplicate';
+export const checkCategoryName = (s: AppState, name: string, exceptId?: string): CategoryCheck =>
+  !name.trim() ? 'empty' : clash(s.categories, name, exceptId) ? 'duplicate' : 'ok';
+export const addCategory = (s: AppState, name: string): AppState =>
+  checkCategoryName(s, name) !== 'ok' ? s : { ...s, categories: [...s.categories, { id: uid(), name: name.trim().slice(0, MAX_CATEGORY_NAME) }] };
+/** تعديل الاسم يلغي الاسم الإنجليزي المدمج ليظهر اسم المستخدم في اللغتين */
+export const renameCategory = (s: AppState, id: string, name: string): AppState =>
+  checkCategoryName(s, name, id) !== 'ok' ? s : { ...s, categories: s.categories.map(c => c.id === id ? { id, name: name.trim().slice(0, MAX_CATEGORY_NAME) } : c) };
+/** الحذف لا يمس القطع: تصير «بدون تصنيف» */
+export const deleteCategory = (s: AppState, id: string): AppState => ({
+  ...s, categories: s.categories.filter(c => c.id !== id), items: s.items.map(i => i.cat === id ? { ...i, cat: '' } : i)
+});
+export const moveCategory = (s: AppState, id: string, dir: -1 | 1): AppState => {
+  const a = [...s.categories], i = a.findIndex(c => c.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= a.length) return s;
+  [a[i], a[j]] = [a[j], a[i]]; return { ...s, categories: a };
+};
+export const lastCategoryId = (s: AppState) => s.categories[s.categories.length - 1]?.id ?? '';
 
 export function demoItems(): Item[] {
   const mk = (name: string, type: Item['type'], cat: Item['cat'], color: string, x: Partial<Item> = {}): Item =>

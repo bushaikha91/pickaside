@@ -52,3 +52,42 @@ describe('core', () => {
     expect(out).not.toContain('<script');
   });
 });
+
+import { addCategory, renameCategory, deleteCategory, moveCategory, checkCategoryName } from './reducers';
+import { itemCat, totalPieces, hasUncategorized, categoryName } from './selectors';
+describe('التصنيفات المخصصة', () => {
+  it('إضافة: تُقبل، وترفض الفارغ والمكرر (بدون حساسية حروف، وتشمل الاسم الإنجليزي)', () => {
+    const s = base(); const n = addCategory(s, '  سفر  ');
+    expect(n.categories.at(-1)!.name).toBe('سفر'); expect(addCategory(n, 'سفر')).toBe(n);
+    expect(addCategory(s, '   ')).toBe(s); expect(checkCategoryName(s, 'CASUAL')).toBe('duplicate'); expect(checkCategoryName(s, 'كاجوال')).toBe('duplicate');
+  });
+  it('تعديل الاسم يلغي الاسم الإنجليزي المدمج', () => {
+    const s = renameCategory(base(), 'casual', 'يومي'); const c = s.categories.find(x => x.id === 'casual')!;
+    expect(c.name).toBe('يومي'); expect(c.nameEn).toBeUndefined(); expect(categoryName(s.categories, 'casual', true)).toBe('يومي');
+  });
+  it('تعديل اسم تصنيف باسم تصنيف ثاني يُرفض، وباسمه الحالي مسموح', () => {
+    const s = base(); expect(renameCategory(s, 'casual', 'رسمي')).toBe(s); expect(checkCategoryName(s, 'كاجوال', 'casual')).toBe('ok');
+  });
+  it('الحذف لا يحذف القطع: تصير بدون تصنيف وتبقى محسوبة', () => {
+    let s = base(); const total = totalPieces(s); const before = s.items.filter(i => i.cat === 'casual').length;
+    s = deleteCategory(s, 'casual');
+    expect(s.items).toHaveLength(base().items.length); expect(totalPieces(s)).toBe(total);
+    expect(s.items.filter(i => itemCat(s, i) === '')).toHaveLength(before); expect(hasUncategorized(s)).toBe(true);
+    expect(totalPieces(s, 'casual')).toBe(0);
+  });
+  it('الكل قابل للحذف حتى لو صارت القائمة فاضية', () => {
+    let s = base(); s.categories.map(c => c.id).forEach(id => { s = deleteCategory(s, id); });
+    expect(s.categories).toEqual([]); expect(s.items.every(i => itemCat(s, i) === '')).toBe(true);
+  });
+  it('ترتيب التصنيفات', () => {
+    const s = moveCategory(base(), 'winter', -1); expect(s.categories[0].id).toBe('winter'); expect(moveCategory(s, 'winter', -1)).toBe(s);
+  });
+  it('ترحيل v1: بيانات بدون categories تأخذ الافتراضية وتحافظ على قطعها', () => {
+    const m = migrate({ schemaVersion: 1, items: [{ id: 'a', name: 'x', type: 'top', cat: 'winter', color: '#ffffff', brand: '', price: null, link: '', notes: '', qty: 1, added: '2026-01-01' }] });
+    expect(m.schemaVersion).toBe(2); expect(m.categories.map(c => c.id)).toContain('winter'); expect(itemCat(m, m.items[0])).toBe('winter');
+  });
+  it('migrate ينظف تصنيفات فاسدة ولا يعيد زرع الافتراضية لو المستخدم حذفها كلها', () => {
+    expect(migrate({ categories: [] }).categories).toEqual([]);
+    expect(migrate({ categories: [{ id: 'a', name: 'س' }, { id: 'a', name: 'مكرر' }, { id: '', name: 'x' }, null, { id: 'b' }] }).categories).toEqual([{ id: 'a', name: 'س' }]);
+  });
+});

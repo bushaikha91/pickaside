@@ -25,12 +25,12 @@ export async function bootstrap() {
 export type Tab = 'studio' | 'closet' | 'log' | 'trips' | 'stats';
 export type SheetState =
   | { k: 'item'; id?: string; type?: string } | { k: 'itemView'; id: string } | { k: 'wear'; date: string; ids: string[] }
-  | { k: 'trip'; id?: string } | { k: 'tripView'; id: string } | { k: 'tripPickLook'; id: string } | { k: 'avatar' } | null;
+  | { k: 'trip'; id?: string } | { k: 'tripView'; id: string } | { k: 'tripPickLook'; id: string } | { k: 'avatar' } | { k: 'cats' } | null;
 export interface DialogState { title: string; input?: string; confirm: string; danger?: boolean; resolve: (v: string | boolean | null) => void }
 
 export interface UIState {
   tab: Tab; sheet: SheetState; dialog: DialogState | null; toast: string | null;
-  sel: Selection; ov: Overrides; studioCat: string; closetCat: Category | 'all'; closetQ: string;
+  sel: Selection; ov: Overrides; studioCat: string; closetCat: Category | 'all'; /* '' = بدون تصنيف */ closetQ: string;
   calMonth: string; calSel: string;
   patch: (p: Partial<UIState>) => void;
 }

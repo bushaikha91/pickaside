@@ -1,7 +1,6 @@
 import { useData, toast } from '../../store';
 import { useS, Thumb, Empty } from '../common';
-import { CATS } from '../../core/constants';
-import { categoryTotals, idleItems, mostWorn, totalPieces, wardrobeValue, wearInfo } from '../../core/selectors';
+import { categoryTotals, hasUncategorized, itemCat, idleItems, mostWorn, totalPieces, wardrobeValue, wearInfo } from '../../core/selectors';
 import { migrate } from '../../core/migrate';
 import { todayISO } from '../../core/dates';
 import { platform } from '../../platform';
@@ -9,11 +8,12 @@ import { useT } from '../i18n';
 import { LangSwitch } from '../LangSwitch';
 import type { Item } from '../../core/types';
 
-const Row = ({ it, right }: { it: Item; right: React.ReactNode }) => { const { cat } = useT(); return <div className="li"><div className="th"><Thumb it={it} /></div><div className="grow"><b>{it.name}</b><small className="muted">{cat(it.cat)}</small></div>{right}</div>; };
+const Row = ({ it, right }: { it: Item; right: React.ReactNode }) => { const { cat } = useT(); return <div className="li"><div className="th"><Thumb it={it} /></div><div className="grow"><b>{it.name}</b><small className="muted">{cat(itemCat(useData.getState().s, it))}</small></div>{right}</div>; };
 export function Stats() {
   const { t, cat } = useT(); const s = useS(); const replace = useData(d => d.replace); const val = wardrobeValue(s);
   const idle = idleItems(s, todayISO()), top = mostWorn(s);
-  const maxP = Math.max(1, ...(Object.keys(CATS) as (keyof typeof CATS)[]).map(k => categoryTotals(s, k).pieces));
+  const catIds = [...s.categories.map(c => c.id), ...(hasUncategorized(s) ? [''] : [])];
+  const maxP = Math.max(1, ...catIds.map(k => categoryTotals(s, k).pieces));
   const all = s.items.map(item => ({ item, ...wearInfo(s, item.id) })).sort((a, b) => b.count - a.count);
   const exportData = async () => {
     const ids = [...s.items.map(i => i.imageId), ...s.wears.map(w => w.photoId)].filter((x): x is string => !!x);
@@ -28,7 +28,7 @@ export function Stats() {
     <Empty icon="stats" title={t('statsEmpty')} action={<button className="btn line" onClick={importData}>{t('importBackup')}</button>}>{t('statsEmptyBody')}</Empty>{lang}</main></>;
   return <><header className="top"><h1>{t('statsTitle')}</h1></header><main>
     <div className="card"><div className="stat"><div><b>{totalPieces(s)}</b><small>{t('totalLbl')}</small></div><div><b>{s.wears.length}</b><small>{t('daysLbl')}</small></div><div><b>{val ? Math.round(val) : '—'}</b><small>{t('valueLbl')}</small></div></div></div>
-    <div className="card"><h3>{t('byCat')}</h3>{(Object.keys(CATS) as (keyof typeof CATS)[]).map(k => { const c = categoryTotals(s, k); return <div className="li" key={k} style={{ display: 'block' }}>
+    <div className="card"><h3>{t('byCat')}</h3>{catIds.map(k => { const c = categoryTotals(s, k); return <div className="li" key={k} style={{ display: 'block' }}>
       <div className="row"><div className="grow"><b>{cat(k)}</b></div><span className="pill">{t('kinds', { n: c.kinds })}</span><span className="pill">{t('pieceCount', { n: c.pieces })}</span>{c.duplicated > 0 && <span className="pill warn">{t('dupes', { n: c.duplicated })}</span>}</div>
       <div className="bar" aria-hidden="true"><i style={{ width: `${Math.round((c.pieces / maxP) * 100)}%` }} /></div></div>; })}</div>
     <div className="card"><h3>{t('idleTitle')}</h3>{idle.length ? idle.map(r => <Row key={r.item.id} it={r.item} right={<span className={'pill ' + (r.days === null ? 'warn' : '')}>{r.days === null ? t('never') : t('daysAgo', { n: r.days })}</span>} />) : <p className="empty-inline">{t('idleNone')}</p>}</div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useData, closeSheet, openSheet, toast, ask, ui } from '../../store';
+import { useData, closeSheet, openSheet, toast, ask, ui, backendOn } from '../../store';
 import { Sheet, Thumb, useS, Icon } from '../common';
 import { checkSet, deleteSet, upsertSet } from '../../core/reducers';
 import { applyIds, setPieces } from '../../core/selectors';
@@ -41,7 +41,7 @@ export function SetView({ id }: { id: string }) {
     <div className="card"><div className="row wrap" style={{ gap: 'var(--sp-2)' }}><span className="pill">{t('pieceCount', { n: pcs.length })}</span>{x.cat && <span className="pill">{cat(x.cat)}</span>}</div>
       {x.notes && <p className="muted" style={{ marginTop: 'var(--sp-3)' }}>{x.notes}</p>}
       <div className="list-pieces">{pcs.map(i => <button key={i.id} className="li" onClick={() => openSheet({ k: 'itemView', id: i.id })}><span className="th"><Thumb it={i} /></span><span className="grow"><b>{i.name}</b></span></button>)}</div></div>
-    <div className="row wrap"><button className="btn" style={{ flex: 1 }} onClick={tryIt}>{t('tryInStudio')}</button><button className="btn ghost" onClick={() => openSheet({ k: 'wear', date: todayISO(), ids: x.itemIds })}>{t('wornToday')}</button></div>
+    <div className="row wrap"><button className="btn" style={{ flex: 1 }} onClick={tryIt}>{t('tryInStudio')}</button><button className="btn ghost" onClick={() => openSheet({ k: 'wear', date: todayISO(), ids: x.itemIds })}>{t('wornToday')}</button>{backendOn() && <button className="btn ghost" onClick={() => openSheet({ k: 'share', what: { kind: 'set', id } })}><Icon n="share" />{t('share')}</button>}</div>
     <div className="row wrap" style={{ marginTop: 'var(--sp-3)' }}><button className="btn line" style={{ flex: 1 }} onClick={() => openSheet({ k: 'set', id })}><Icon n="edit" />{t('edit')}</button><button className="btn line" onClick={closeSheet}>{t('close')}</button></div></Sheet>;
 }
 import { useUI } from '../../store';

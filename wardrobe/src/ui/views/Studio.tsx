@@ -1,4 +1,4 @@
-import { useData, useUI, ui, openSheet, toast, ask } from '../../store';
+import { useData, useUI, ui, openSheet, toast, ask, backendOn } from '../../store';
 import { Avatar, Icon, Thumb, useS, Empty, ColorPicker, Sec } from '../common';
 import { SLOTS } from '../../core/constants';
 import { CatChips } from '../CatChips';
@@ -30,6 +30,7 @@ export function Studio() {
         <div className="tools"><button className="icon-btn" aria-label={t('clearSel')} onClick={() => ui({ sel: emptySelection(), ov: {} })}><Icon n="reset" /></button></div></div>
       <div className="actions">
         <button className="btn" onClick={save}><Icon n="bookmark" />{t('saveLook')}</button>
+        {backendOn() && <button className="btn ghost" onClick={() => { const ids = selectionIds(sel); ids.length ? openSheet({ k: 'share', what: { kind: 'look', ids, title: t('shareLookTitle') } }) : toast(t('buildFirst')); }}><Icon n="share" />{t('share')}</button>}
         <button className="btn ghost" onClick={() => { const ids = selectionIds(sel); ids.length ? openSheet({ k: 'wear', date: todayISO(), ids }) : toast(t('buildFirst')); }}><Icon n="check" />{t('wornToday')}</button></div>
       {s.looks.length > 0 && <section style={{ marginBottom: 'var(--sp-3)' }}><Sec end={s.looks.length}>{t('myLooks')}</Sec><div className="looks">{s.looks.map(l =>
         <button key={l.id} className="look" aria-label={l.name} onClick={() => ui({ sel: selectionFromIds(s, l.itemIds), ov: {} })}><span className="minilook"><Avatar sel={selectionFromIds(s, l.itemIds)} mini /></span><span>{l.name}</span></button>)}</div></section>}

@@ -3,6 +3,7 @@ import type { AppState, Category, Overrides, Selection } from './core/types';
 import { emptySelection } from './core/selectors';
 import { emptyState, migrate } from './core/migrate';
 import { platform } from './platform';
+import type { Profile } from './platform/ports';
 import { todayISO } from './core/dates';
 import { allImageIds } from './core/images';
 
@@ -16,17 +17,26 @@ export const useData = create<{ s: AppState; ready: boolean; set: (f: (s: AppSta
 let t: ReturnType<typeof setTimeout>;
 useData.subscribe((st, prev) => { if (st.ready && st.s !== prev.s) { clearTimeout(t); t = setTimeout(() => void platform.repo.save(st.s), 250); } });
 
+/** حالة الحساب. ready=false أثناء التحقق من الجلسة. guest = اختار المتابعة بدون حساب */
+export const useAuth = create<{ me: Profile | null; guest: boolean; ready: boolean }>(() => ({ me: null, guest: platform.backend.auth.guest(), ready: false }));
+export const backendOn = () => platform.backend.kind !== 'none';
+export async function setGuest(v: boolean) { platform.backend.auth.setGuest(v); useAuth.setState({ guest: v }); }
+
 export async function bootstrap() {
   const s = migrate(await platform.repo.load());
   await platform.images.init(allImageIds(s));
   useData.setState({ s, ready: true });
+  const { auth } = platform.backend;
+  useAuth.setState({ me: await auth.me().catch(() => null), guest: auth.guest(), ready: true });
+  auth.onChange(me => useAuth.setState({ me, guest: auth.guest() }));
 }
 
 /** حالة الواجهة (لا تُحفَظ) */
-export type Tab = 'studio' | 'closet' | 'log' | 'trips' | 'stats';
+export type Tab = 'studio' | 'closet' | 'log' | 'trips' | 'stats' | 'friends';
 export type SheetState =
   | { k: 'item'; id?: string; type?: string } | { k: 'itemView'; id: string } | { k: 'wear'; date: string; ids: string[] }
-  | { k: 'trip'; id?: string } | { k: 'tripView'; id: string } | { k: 'tripPickLook'; id: string } | { k: 'avatar' } | { k: 'cats' } | { k: 'set'; id?: string } | { k: 'setView'; id: string } | null;
+  | { k: 'trip'; id?: string } | { k: 'tripView'; id: string } | { k: 'tripPickLook'; id: string } | { k: 'avatar' } | { k: 'cats' } | { k: 'set'; id?: string } | { k: 'setView'; id: string } | { k: 'share'; what: ShareWhat } | null;
+export type ShareWhat = { kind: 'item' | 'set' | 'wear'; id: string } | { kind: 'look'; ids: string[]; title: string };
 export interface DialogState { title: string; input?: string; confirm: string; danger?: boolean; resolve: (v: string | boolean | null) => void }
 
 export interface UIState {

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useData, useUI, ui, closeSheet, toast, ask, openSheet } from '../../store';
+import { useData, useUI, ui, closeSheet, toast, ask, openSheet, backendOn } from '../../store';
 import { ColorPicker, Icon, Sheet, useS } from '../common';
 import { TYPES } from '../../core/constants';
 import { useT } from '../i18n';
@@ -61,5 +61,5 @@ export function ItemView({ id }: { id: string }) {
       {i.notes && <p className="muted" style={{ marginTop: 'var(--sp-3)' }}>{i.notes}</p>}{/^https?:\/\//.test(i.link) && <a href={i.link} target="_blank" rel="noopener noreferrer" className="link-btn"><Icon n="ext" />{t('productLink')}</a>}
       <hr /><div className="muted">{t('wornInfo', { n: w.count })} · {w.last ? t('lastWorn', { d: fmtLong(w.last) }) : t('notWornYet')}</div>
       {hist.length > 0 && <div className="muted" style={{ marginTop: 'var(--sp-2)' }}>{hist.map(fmtShort).join(' · ')}</div>}</div>
-    <div className="row wrap"><button className="btn" style={{ flex: 1 }} onClick={() => openSheet({ k: 'item', id })}><Icon n="edit" />{t('edit')}</button><button className="btn ghost" onClick={tryIt}>{t('tryInStudio')}</button><button className="btn line" onClick={closeSheet}>{t('close')}</button></div></Sheet>;
+    <div className="row wrap"><button className="btn" style={{ flex: 1 }} onClick={() => openSheet({ k: 'item', id })}><Icon n="edit" />{t('edit')}</button><button className="btn ghost" onClick={tryIt}>{t('tryInStudio')}</button>{backendOn() && <button className="btn ghost" onClick={() => openSheet({ k: 'share', what: { kind: 'item', id } })}><Icon n="share" />{t('share')}</button>}<button className="btn line" onClick={closeSheet}>{t('close')}</button></div></Sheet>;
 }

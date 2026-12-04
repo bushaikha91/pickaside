@@ -1,4 +1,4 @@
-import { useData, toast } from '../../store';
+import { useData, toast, useAuth, backendOn, setGuest } from '../../store';
 import { useS, Thumb, Empty } from '../common';
 import { categoryTotals, hasUncategorized, itemCat, idleItems, mostWorn, totalPieces, wardrobeValue, wearInfo } from '../../core/selectors';
 import { allImageIds } from '../../core/images';
@@ -24,7 +24,11 @@ export function Stats() {
     const text = await platform.files.importText(); if (!text) return;
     try { const j = JSON.parse(text); await platform.images.importAll(j.images ?? {}); replace(migrate(j.state ?? j)); toast(t('imported')); } catch { toast(t('badFile')); }
   };
-  const lang = <div className="card"><h3>{t('langCard')}</h3><LangSwitch /></div>;
+  const me = useAuth(a => a.me);
+  const account = backendOn() && <div className="card"><h3>{t('accountCard')}</h3>{me
+    ? <><p className="muted" style={{ marginTop: 0 }}>{t('signedAs', { u: me.username })}</p><button className="btn line" onClick={() => void platform.backend.auth.signOut()}>{t('signOut')}</button></>
+    : <><p className="muted" style={{ marginTop: 0 }}>{t('guestMode')}</p><button className="btn" onClick={() => void setGuest(false)}>{t('signIn')}</button></>}</div>;
+  const lang = <>{account}<div className="card"><h3>{t('langCard')}</h3><LangSwitch /></div></>;
   if (!s.items.length) return <><header className="top"><h1>{t('statsTitle')}</h1></header><main>
     <Empty icon="stats" title={t('statsEmpty')} action={<button className="btn line" onClick={importData}>{t('importBackup')}</button>}>{t('statsEmptyBody')}</Empty>{lang}</main></>;
   return <><header className="top"><h1>{t('statsTitle')}</h1></header><main>

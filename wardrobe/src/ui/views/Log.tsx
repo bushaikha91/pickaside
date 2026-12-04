@@ -1,4 +1,4 @@
-import { useUI, ui, openSheet, ask } from '../../store';
+import { useUI, ui, openSheet, ask, backendOn } from '../../store';
 import { useData } from '../../store';
 import { Avatar, Icon, useS } from '../common';
 import { selectionFromIds } from '../../core/selectors';
@@ -26,6 +26,7 @@ export function Log() {
       <div className="card"><div className="row between" style={{ marginBottom: ws.length ? 'var(--sp-2)' : 0 }}><h3 style={{ margin: 0 }}>{fmtLong(calSel)}</h3><button className="btn sm" onClick={add}><Icon n="plus" />{t('logBtn')}</button></div>
         {ws.length ? ws.map(w => <div key={w.id} style={{ marginTop: 'var(--sp-3)' }}><div className="row" style={{ alignItems: 'flex-start' }}><div className="minilook"><Avatar sel={selectionFromIds(s, w.itemIds)} mini /></div>
           <div style={{ flex: 1, minWidth: 0 }}><div className="muted">{t('nPieces', { n: w.itemIds.length })}</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-1)', marginTop: 'var(--sp-1)' }}>{w.itemIds.map(id => s.items.find(i => i.id === id)).filter(Boolean).map(i => <span key={i!.id} className="pill">{i!.name}</span>)}</div>{w.note && <p className="muted" style={{ margin: 'var(--sp-2) 0 0' }}>{w.note}</p>}</div>
+          {backendOn() && <button className="icon-btn" aria-label={t('share')} onClick={() => openSheet({ k: 'share', what: { kind: 'wear', id: w.id } })}><Icon n="share" /></button>}
           <button className="icon-btn" aria-label={t('delEntry')} onClick={async () => { if (await ask({ title: t('delEntryQ'), confirm: t('del'), danger: true })) { set(st => deleteWear(st, w.id)); if (w.photoId) void platform.images.remove(w.photoId); } }}><Icon n="trash" /></button></div>
           {w.photoId && <img className="photo" src={platform.images.url(w.photoId)} alt="" />}</div>) : <p className="empty-inline">{t('noWear')}</p>}</div>
     </main></>;

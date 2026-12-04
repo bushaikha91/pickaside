@@ -132,3 +132,34 @@ describe('الأطقم', () => {
     expect(r.top).toBe(shirt.id); expect(r.outer).toBeTruthy(); expect(r.bottom).toBeTruthy(); expect(setPieces(s, set)).toHaveLength(3);
   });
 });
+
+import { buildItemShare, buildSetShare, buildWearShare, importShared } from './share';
+describe('المشاركة', () => {
+  const withImgs = () => { let s = withDemo(emptyState()); const it = s.items[0]; s = { ...s, items: s.items.map(i => i === it ? { ...i, images: [{ id: 'L1', label: 'أمام', source: 'Zara' }, { id: 'L2' }] } : i) }; return { s, it: s.items[0] }; };
+  it('مشاركة قطعة: تبني حمولة بمفاتيح صور نظيفة بدون معرّفات محلية', () => {
+    const { s, it } = withImgs(); const b = buildItemShare(s, it.id)!;
+    expect(b.uploads).toEqual([{ key: 'i0', imageId: 'L1' }, { key: 'i1', imageId: 'L2' }]);
+    expect(JSON.stringify(b.payload)).not.toContain('L1'); expect(b.payload.items[0].images[0]).toEqual({ label: 'أمام', source: 'Zara', path: 'i0' });
+    expect(b.payload.items[0].category).toBe('شتوية');
+  });
+  it('مشاركة طقم تحمل كل قطعه، والصورة المشتركة بين قطعتين ترفع مرة وحدة', () => {
+    const { s } = withImgs(); const set = s.sets[1]; const shared = { ...s, items: s.items.map(i => set.itemIds.slice(0, 2).includes(i.id) ? { ...i, images: [{ id: 'SAME' }] } : i) };
+    const b = buildSetShare(shared, set.id)!; expect(b.payload.items).toHaveLength(3); expect(b.uploads.filter(u => u.imageId === 'SAME')).toHaveLength(1);
+  });
+  it('مشاركة لبس يوم تحمل الصورة الحقيقية وتاريخها', () => {
+    const { s, it } = withImgs(); const w = { id: 'w', date: '2026-02-01', itemIds: [it.id], photoId: 'PH', note: 'عشا' };
+    const b = buildWearShare(s, w)!; expect(b.payload.date).toBe('2026-02-01'); expect(b.uploads.find(u => u.imageId === 'PH')?.key).toBe(b.payload.photoPath);
+  });
+  it('الاستيراد: ينشئ قطعاً جديدة (معرّفات جديدة)، يطابق التصنيف بالاسم، وينشئ الطقم', () => {
+    const { s, it } = withImgs(); const b = buildSetShare(s, s.sets[1].id)!;
+    const mine = emptyState(); const r = importShared(mine, b.payload, p => 'NEW_' + p);
+    expect(r.state.items).toHaveLength(3); expect(r.state.items.some(i => i.id === it.id)).toBe(false);
+    expect(r.state.sets).toHaveLength(1); expect(r.state.sets[0].itemIds).toEqual(r.itemIds);
+    expect(r.state.items.find(i => i.name === 'جاكيت جلد بني')!.cat).toBe('winter');
+  });
+  it('الاستيراد: تصنيف غير موجود يصير بدون تصنيف، وصورة فشل تنزيلها تُتجاهل', () => {
+    const { s, it } = withImgs(); const b = buildItemShare(s, it.id)!; const mine = { ...emptyState(), categories: [] };
+    const r = importShared(mine, b.payload, p => p === 'i0' ? 'OK' : undefined);
+    expect(r.state.items[0].cat).toBe(''); expect(r.state.items[0].images.map(x => x.id)).toEqual(['OK']);
+  });
+});

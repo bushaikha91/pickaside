@@ -36,7 +36,9 @@ const P: Record<string, string> = {
   sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
   box: '<path d="M4 8.2 12 4l8 4.2v7.6L12 20l-8-4.2V8.2Z"/><path d="m4 8.2 8 4.2 8-4.2M12 12.4V20"/>',
   ext: '<path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 14v4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V9a1.5 1.5 0 0 1 1.5-1.5H10"/>',
-  down: '<path d="m6 9.5 6 6 6-6"/>'
+  down: '<path d="m6 9.5 6 6 6-6"/>',
+  friends: '<circle cx="9" cy="8.5" r="3.3"/><path d="M3.2 19.5c.7-3.2 3-4.9 5.8-4.9s5.1 1.7 5.8 4.9"/><path d="M16 5.4a3.3 3.3 0 0 1 0 6.2M17.6 14.8c1.8.5 3 2 3.4 4.7"/>',
+  share: '<circle cx="6.5" cy="12" r="2.3"/><circle cx="17.5" cy="6.2" r="2.3"/><circle cx="17.5" cy="17.8" r="2.3"/><path d="m8.6 10.9 6.8-3.6M8.6 13.1l6.8 3.6"/>'
 };
 export const Icon = ({ n }: { n: string }) => <svg className="i" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: P[n] ?? '' }} />;
 

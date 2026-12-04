@@ -1,4 +1,8 @@
 import { createRoot } from 'react-dom/client';
+import '@fontsource/tajawal/arabic-300.css';
+import '@fontsource/tajawal/arabic-400.css';
+import '@fontsource/tajawal/arabic-500.css';
+import '@fontsource/tajawal/arabic-700.css';
 import './ui/tokens.css';
 import './ui/styles.css';
 import { App } from './ui/App';

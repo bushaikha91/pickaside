@@ -1,14 +1,15 @@
 import { SCHEMA_VERSION } from './constants';
+import { cleanKinds, defaultKinds, guessKind } from './kinds';
 import { cleanPieces, syncPieces } from './pieces';
 import { cleanEvents, backfillWearEvents } from './events';
 import type { AppState } from './types';
 import { SKINS, HAIR_COLORS, DEFAULT_CATEGORIES } from './constants';
-import type { CategoryDef, Item, ItemImage, ItemSet } from './types';
+import type { CategoryDef, KindDef, Item, ItemImage, ItemSet } from './types';
 
 export const emptyState = (): AppState => ({
   schemaVersion: SCHEMA_VERSION,
-  avatar: { skin: SKINS[1], hair: 'short', hairColor: HAIR_COLORS[1], build: 'regular' },
-  categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
+  avatar: { gender: '', skin: SKINS[1], hair: 'short', hairColor: HAIR_COLORS[1], build: 'regular' },
+  categories: DEFAULT_CATEGORIES.map(c => ({ ...c })), kinds: defaultKinds(),
   items: [], pieces: [], events: [], sets: [], looks: [], wears: [], trips: [], packed: {}
 });
 
@@ -20,12 +21,15 @@ export function migrate(raw: unknown): AppState {
   // v2 → v3: Item.imageId → Item.images[]، وأُضيفت sets.
   // v1 → v2: التصنيفات صارت بيانات. بيانات v1 ما فيها categories فتُزرع الافتراضية (معرّفاتها نفس معرّفات v1).
   // v3 → v4: سجل القطع الفعلية (Piece) لكل Item بعدد qty، بمعرّفات دائمة.
+  // v4 → v5: الأنواع (kinds) صارت بيانات يديرها المستخدم؛ تُزرع الافتراضية ويُخمَّن نوع القطع الموجودة من أسمائها.
+  const kinds = Array.isArray(r.kinds) ? cleanKinds(r.kinds) : base.kinds;
   const out: AppState = {
     ...base, ...r,
     schemaVersion: SCHEMA_VERSION,
     avatar: { ...base.avatar, ...(r.avatar ?? {}) },
     categories: Array.isArray(r.categories) ? cleanCategories(r.categories) : base.categories,
-    items: Array.isArray(r.items) ? r.items.map(normalizeItem) : [],
+    kinds,
+    items: Array.isArray(r.items) ? r.items.map(x => normalizeItem(x, kinds)) : [],
     sets: Array.isArray(r.sets) ? cleanSets(r.sets) : [],
     looks: Array.isArray(r.looks) ? r.looks : [],
     wears: Array.isArray(r.wears) ? r.wears : [],
@@ -47,10 +51,11 @@ function cleanCategories(list: unknown[]): CategoryDef[] {
 }
 
 /** v2 كان فيه imageId واحد؛ v3 فيه images[] */
-function normalizeItem(raw: Item & { imageId?: string }): Item {
+function normalizeItem(raw: Item & { imageId?: string }, kinds: KindDef[]): Item {
   const { imageId, ...rest } = raw;
   const images: ItemImage[] = Array.isArray(raw.images) ? raw.images.filter(x => x && typeof x.id === 'string') : imageId ? [{ id: imageId }] : [];
-  return { ...rest, images };
+  const kind = typeof raw.kind === 'string' && kinds.some(k => k.id === raw.kind && k.type === raw.type) ? raw.kind : guessKind(kinds, raw.type, String(raw.name ?? ''));
+  return { ...rest, size: typeof raw.size === 'string' ? raw.size : '', kind, images };
 }
 function cleanSets(list: unknown[]): ItemSet[] {
   return (list as Partial<ItemSet>[]).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.itemIds))

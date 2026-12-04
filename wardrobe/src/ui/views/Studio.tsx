@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useData, useUI, ui, openSheet, toast, ask, backendOn } from '../../store';
 import { Avatar, Icon, Thumb, useS, Empty, ColorPicker, Sec } from '../common';
 import { SLOTS } from '../../core/constants';
@@ -11,7 +12,8 @@ import { useT } from '../i18n';
 import type { Slot } from '../../core/types';
 
 export function Studio() {
-  const { t, slot: slotLabel } = useT(); const s = useS(); const { sel, ov, studioCat } = useUI(); const set = useData(d => d.set);
+  const [slotKind, setSlotKind] = useState<Record<string, string>>({});
+  const { t, lang, slot: slotLabel } = useT(); const s = useS(); const { sel, ov, studioCat } = useUI(); const set = useData(d => d.set);
   const pick = (slot: Slot, id: string | null) => {
     platform.haptics.tap();
     const next = { ...sel, acc: [...sel.acc] };
@@ -39,10 +41,13 @@ export function Studio() {
       <CatChips value={studioCat} onChange={c => ui({ studioCat: c })} />
       {!s.items.length && <Empty icon="closet" title={t('closetEmpty')} action={<button className="btn ghost" onClick={() => { set(withDemo); toast(t('demoAdded')); }}>{t('loadDemo')}</button>}>{t('closetEmptyBody')}</Empty>}
       {SLOTS.map(slot => {
-        const list = s.items.filter(i => i.type === slot && (studioCat === 'all' || itemCat(s, i) === studioCat));
+        const inSlot = s.items.filter(i => i.type === slot && (studioCat === 'all' || itemCat(s, i) === studioCat));
+        const usedKinds = s.kinds.filter(k => k.type === slot && inSlot.some(i => i.kind === k.id)); const kf = usedKinds.some(k => k.id === slotKind[slot]) ? slotKind[slot] : '';
+        const list = kf ? inSlot.filter(i => i.kind === kf) : inSlot;
         const cur = slot === 'acc' ? undefined : s.items.find(i => i.id === sel[slot]);
         const none = slot === 'acc' ? !sel.acc.length : !sel[slot];
         return <div className="slotrow" key={slot}><Sec end={t('pieceCount', { n: list.length })}>{slotLabel(slot)}</Sec>
+          {usedKinds.length > 1 && <div className="chips" style={{ marginBottom: 'var(--sp-2)' }}><button className={'chip ' + (!kf ? 'on' : '')} aria-pressed={!kf} onClick={() => setSlotKind(m => ({ ...m, [slot]: '' }))}>{t('allKinds')}</button>{usedKinds.map(k => <button key={k.id} className={'chip ' + (kf === k.id ? 'on' : '')} aria-pressed={kf === k.id} onClick={() => setSlotKind(m => ({ ...m, [slot]: k.id }))}>{lang === 'en' && k.nameEn ? k.nameEn : k.name}</button>)}</div>}
           <div className="thumbs">
             <button aria-pressed={none} className={'th ' + (none ? 'on' : '')} onClick={() => pick(slot, null)}>{t('none')}</button>
             {list.map(i => { const on = slot === 'acc' ? sel.acc.includes(i.id) : sel[slot] === i.id; return <button key={i.id} title={i.name} aria-label={i.name} aria-pressed={on} className={'th ' + (on ? 'on' : '')} onClick={() => pick(slot, i.id)}><Thumb it={i} /></button>; })}

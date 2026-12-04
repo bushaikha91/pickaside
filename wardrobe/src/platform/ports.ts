@@ -26,10 +26,13 @@ export interface ImageEnhancer { enhance(input: Blob, opts: { removeBackground: 
 /** جلب صورة من رابط (على النيتيف بدون قيود CORS عبر CapacitorHttp) */
 export type FetchImage = (url: string) => Promise<Blob | null>;
 
+/** اللون السائد في صورة (hex) أو null. */
+export type ColorReader = (image: Blob) => Promise<string | null>;
+
 export interface Platform {
   kind: 'web' | 'native';
   repo: StateRepository; images: ImageStore; media: MediaPicker; files: FileService;
-  haptics: Haptics; enhancer: ImageEnhancer; fetchImage: FetchImage;
+  haptics: Haptics; enhancer: ImageEnhancer; fetchImage: FetchImage; readColor: ColorReader;
   backend: Backend;
 }
 

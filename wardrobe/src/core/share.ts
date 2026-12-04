@@ -3,16 +3,17 @@ import type { AppState, Item, ItemType, Look, Wear } from './types';
 import { itemMap, setPieces } from './selectors';
 import { uid } from './ids';
 import { syncPieces } from './pieces';
+import { guessKind } from './kinds';
 import { todayISO } from './dates';
 
 export type ShareKind = 'item' | 'set' | 'look' | 'wear';
 /** path = مفتاح الصورة داخل المشاركة (يحدده المرسل عند الرفع) */
 export interface SharedImage { label?: string; source?: string; path?: string }
-export interface SharedItem { name: string; type: ItemType; category: string; color: string; brand: string; price: number | null; link: string; notes: string; qty: number; images: SharedImage[] }
+export interface SharedItem { name: string; type: ItemType; category: string; color: string; brand: string; size?: string; kind?: string; price: number | null; link: string; notes: string; qty: number; images: SharedImage[] }
 export interface SharePayload { kind: ShareKind; title: string; note: string; items: SharedItem[]; date?: string; photoPath?: string }
 
 const toShared = (s: AppState, i: Item, keyOf: (imgId: string) => string): SharedItem => ({
-  name: i.name, type: i.type, category: s.categories.find(c => c.id === i.cat)?.name ?? '', color: i.color, brand: i.brand, price: i.price, link: i.link, notes: i.notes, qty: i.qty,
+  name: i.name, type: i.type, category: s.categories.find(c => c.id === i.cat)?.name ?? '', color: i.color, brand: i.brand, size: i.size, kind: s.kinds.find(k => k.id === i.kind)?.name ?? '', price: i.price, link: i.link, notes: i.notes, qty: i.qty,
   images: i.images.map(im => ({ label: im.label, source: im.source, path: keyOf(im.id) }))
 });
 export interface Built { payload: SharePayload; /** صور محلية مطلوب رفعها: key → imageId محلي */ uploads: { key: string; imageId: string }[] }
@@ -37,10 +38,11 @@ export const buildWearShare = (s: AppState, w: Wear, note = ''): Built | null =>
 
 /** استيراد حمولة مستلمة: يُنشئ القطع (والطقم/اللوك) في خزانة المستلم.
  *  imageIdFor: يحوّل مفتاح الصورة (path) إلى معرّف صورة محلي بعد تنزيلها. التصنيف يُطابَق بالاسم (أو يبقى بدون تصنيف). */
+const kindByName = (s: AppState, type: ItemType, name?: string): string => { const n = (name ?? '').trim().toLowerCase(); return n ? s.kinds.find(k => k.type === type && (k.name.toLowerCase() === n || k.nameEn?.toLowerCase() === n))?.id ?? '' : ''; };
 export function importShared(s: AppState, p: SharePayload, imageIdFor: (path: string) => string | undefined): { state: AppState; itemIds: string[] } {
   const catByName = new Map(s.categories.map(c => [c.name.trim().toLowerCase(), c.id]));
   const created: Item[] = p.items.map(x => ({
-    id: uid(), name: x.name, type: x.type, cat: catByName.get(x.category.trim().toLowerCase()) ?? '', color: x.color, brand: x.brand, price: x.price, link: x.link, notes: x.notes, qty: x.qty || 1,
+    id: uid(), name: x.name, type: x.type, cat: catByName.get(x.category.trim().toLowerCase()) ?? '', color: x.color, brand: x.brand, size: typeof x.size === 'string' ? x.size.slice(0, 20) : '', kind: kindByName(s, x.type, x.kind) || guessKind(s.kinds, x.type, x.name), price: x.price, link: x.link, notes: x.notes, qty: x.qty || 1,
     images: x.images.flatMap(im => { const id = im.path ? imageIdFor(im.path) : undefined; return id ? [{ id, ...(im.label ? { label: im.label } : {}), ...(im.source ? { source: im.source } : {}) }] : []; }), added: todayISO()
   }));
   const ids = created.map(i => i.id); let st: AppState = syncPieces({ ...s, items: [...s.items, ...created] });

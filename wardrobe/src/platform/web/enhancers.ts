@@ -1,4 +1,5 @@
-import type { ImageEnhancer } from '../ports';
+import type { ColorReader, ImageEnhancer } from '../ports';
+import { dominantColor } from '../../core/color';
 
 /** تحسين محلي بدون خدمات خارجية: إزالة خلفية (لون الحواف) + قص + ظل + تحسين ألوان */
 export const localEnhancer: ImageEnhancer = {
@@ -63,3 +64,13 @@ export function remoteEnhancer(endpoint: string, fallback: ImageEnhancer): Image
     }
   };
 }
+
+/** يصغّر الصورة ويمرر بكسلاتها لمنطق اللون النقي في core. */
+export const webReadColor: ColorReader = async blob => {
+  try {
+    const bmp = await createImageBitmap(blob); const sc = Math.min(1, 96 / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * sc)), h = Math.max(1, Math.round(bmp.height * sc));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(bmp, 0, 0, w, h);
+    return dominantColor(x.getImageData(0, 0, w, h).data, w, h);
+  } catch { return null; }
+};

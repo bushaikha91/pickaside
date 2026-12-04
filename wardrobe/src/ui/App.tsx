@@ -14,6 +14,7 @@ import { TripForm, TripView, TripPickLook } from './sheets/TripSheets';
 import { AvatarSheet } from './sheets/AvatarSheet';
 import { CategorySheet } from './sheets/CategorySheet';
 import { SetForm, SetView } from './sheets/SetSheets';
+import { KindSheet } from './sheets/KindSheet';
 import { ShareSheet } from './sheets/ShareSheet';
 import { Friends } from './views/Friends';
 import { LoginPage } from './LoginPage';
@@ -39,6 +40,7 @@ export function App() {
       {sh?.k === 'tripPickLook' && <TripPickLook id={sh.id} />}
       {sh?.k === 'avatar' && <AvatarSheet />}
     {sh?.k === 'cats' && <CategorySheet />}
+    {sh?.k === 'kinds' && <KindSheet />}
       {sh?.k === 'set' && <SetForm id={sh.id} />}
       {sh?.k === 'setView' && <SetView id={sh.id} />}
       {sh?.k === 'share' && <ShareSheet what={sh.what} />}

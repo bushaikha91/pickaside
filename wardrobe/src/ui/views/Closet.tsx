@@ -18,6 +18,7 @@ export function Closet() {
         : <Empty icon="box" title={t('noSets')} action={<button className="btn" onClick={add}>{t('addSet')}</button>}>{t('noSetsBody')}</Empty>) : <>
       <div className="search"><Icon n="search" /><input type="text" aria-label={t('search')} placeholder={t('searchPh')} value={closetQ} onChange={e => ui({ closetQ: e.target.value })} /></div>
       <CatChips value={closetCat} onChange={c => ui({ closetCat: c })} counts />
+      <button className="link-btn" style={{ margin: '0 0 var(--sp-3)' }} onClick={() => openSheet({ k: 'kinds' })}>{t('manageKinds')}</button>
       {list.length ? <div className="grid">{list.map(i => { const w = wearInfo(s, i.id); return <button key={i.id} className="item" onClick={() => openSheet({ k: 'itemView', id: i.id })}>
         <div className="ph">{i.images.length ? <Img id={coverId(i)} /> : <div className="swatch" style={{ background: i.color }} />}{i.qty > 1 && <span className="badge">×{i.qty}</span>}</div>
         <div className="meta"><b>{i.name}</b><small>{cat(itemCat(s, i))} · {t('wornInfo', { n: w.count })}</small></div></button>; })}</div>

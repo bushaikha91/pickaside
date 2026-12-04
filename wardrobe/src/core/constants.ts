@@ -1,5 +1,5 @@
 import type { CategoryDef, ItemType, Slot, HairStyle, Build } from './types';
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 export const MAX_IMAGES_PER_ITEM = 8;
 export const MIN_SET_PIECES = 2;
 export const MAX_CATEGORY_NAME = 30;

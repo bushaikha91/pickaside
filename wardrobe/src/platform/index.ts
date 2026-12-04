@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import type { Backend, Platform } from './ports';
 import { idbImages, idbRepo } from './web/repo';
 import { webFetchImage, webFiles, webHaptics, webMedia } from './web/adapters';
-import { localEnhancer, remoteEnhancer } from './web/enhancers';
+import { localEnhancer, remoteEnhancer, webReadColor } from './web/enhancers';
 import { fakeBackend } from './web/fakeBackend';
 import { supabaseBackend } from './web/supabaseBackend';
 import { nativeFetchImage, nativeFiles, nativeHaptics, nativeMedia } from './capacitor/adapters';
@@ -24,5 +24,6 @@ export const platform: Platform = {
   haptics: native ? nativeHaptics : webHaptics,
   enhancer: aiUrl ? remoteEnhancer(aiUrl, localEnhancer) : localEnhancer,
   fetchImage: native ? nativeFetchImage : webFetchImage,
+  readColor: webReadColor, // نفس الكود يعمل داخل WebView على النيتيف
   backend
 };

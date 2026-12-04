@@ -4,7 +4,7 @@ import { upsertItem, addWear } from './reducers';
 import { availability, itemAvailability, setPieceStatus, confirmStatus, setDormant, wearsSinceWash } from './status';
 import type { Item } from './types';
 
-const item = (id: string, qty = 1): Item => ({ id, name: id, type: 'bottom', cat: '', color: '#888', brand: '', price: null, link: '', notes: '', qty, images: [], added: '2026-01-01' });
+const item = (id: string, qty = 1): Item => ({ id, name: id, type: 'bottom', cat: '', color: '#888', brand: '', size: '', kind: '', price: null, link: '', notes: '', qty, images: [], added: '2026-01-01' });
 const T = (n: number) => new Date(`2026-03-0${n}T10:00:00Z`);
 
 describe('status & availability', () => {

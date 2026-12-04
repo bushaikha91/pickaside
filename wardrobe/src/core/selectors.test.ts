@@ -84,7 +84,7 @@ describe('التصنيفات المخصصة', () => {
   });
   it('ترحيل v1: بيانات بدون categories تأخذ الافتراضية وتحافظ على قطعها', () => {
     const m = migrate({ schemaVersion: 1, items: [{ id: 'a', name: 'x', type: 'top', cat: 'winter', color: '#ffffff', brand: '', price: null, link: '', notes: '', qty: 1, added: '2026-01-01' }] });
-    expect(m.schemaVersion).toBe(4); expect(m.categories.map(c => c.id)).toContain('winter'); expect(itemCat(m, m.items[0])).toBe('winter');
+    expect(m.schemaVersion).toBe(5); expect(m.categories.map(c => c.id)).toContain('winter'); expect(itemCat(m, m.items[0])).toBe('winter');
   });
   it('migrate ينظف تصنيفات فاسدة ولا يعيد زرع الافتراضية لو المستخدم حذفها كلها', () => {
     expect(migrate({ categories: [] }).categories).toEqual([]);
@@ -161,5 +161,22 @@ describe('المشاركة', () => {
     const { s, it } = withImgs(); const b = buildItemShare(s, it.id)!; const mine = { ...emptyState(), categories: [] };
     const r = importShared(mine, b.payload, p => p === 'i0' ? 'OK' : undefined);
     expect(r.state.items[0].cat).toBe(''); expect(r.state.items[0].images.map(x => x.id)).toEqual(['OK']);
+  });
+});
+
+import { colorFamily, dominantColor, parseHex } from './color';
+describe('color classification', () => {
+  it.each([['#ffffff', 'white'], ['#f4efe6', 'white'], ['#d8c8ad', 'beige'], ['#5b4636', 'brown'], ['#1f2f4a', 'navy'], ['#3c5373', 'blue'], ['#3f5a40', 'green'], ['#7a2f35', 'burgundy'], ['#c0392b', 'red'], ['#2f2a26', 'black'], ['#9aa6b2', 'gray'], ['#6b6b2a', 'olive'], ['#e89bb0', 'pink'], ['#d9a441', 'orange'], ['#8b6f4e', 'brown']] as const)('%s → %s', (hex, fam) => { expect(colorFamily(hex)).toBe(fam); });
+  it('invalid hex → null', () => { expect(colorFamily('red')).toBeNull(); expect(parseHex('#12')).toBeNull(); });
+  it('dominant color ignores transparent pixels and favors the center', () => {
+    const w = 20, h = 20, px = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) { const x = i % w, y = (i / w) | 0; const inside = x > 4 && x < 16 && y > 4 && y < 16; px.set(inside ? [31, 47, 74, 255] : [0, 0, 0, 0], i * 4); }
+    expect(colorFamily(dominantColor(px, w, h)!)).toBe('navy');
+    expect(dominantColor(new Uint8ClampedArray(w * h * 4), w, h)).toBeNull();
+  });
+  it('shaded single-color garment resolves to one family', () => {
+    const w = 16, h = 16, px = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) { const sh = 70 + (i % 9) * 6; px.set([sh * 0.4, sh * 0.6, sh * 0.9, 255], i * 4); }
+    expect(['navy', 'blue']).toContain(colorFamily(dominantColor(px, w, h)!));
   });
 });

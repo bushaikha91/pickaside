@@ -1,9 +1,10 @@
 /** تحويلات نقية على الحالة: (state, ...args) => state. لا I/O ولا DOM. */
-import type { AppState, Avatar, CategoryDef, Item, ItemSet, Look, Trip, Wear } from './types';
+import type { AppState, Gender, Avatar, CategoryDef, Item, ItemSet, Look, Trip, Wear } from './types';
 import { MAX_CATEGORY_NAME, MIN_SET_PIECES } from './constants';
 import { uid } from './ids';
 import { todayISO } from './dates';
 import { syncPieces } from './pieces';
+import { defaultKinds, guessKind } from './kinds';
 import { appendEvent, recordWear, voidWear } from './events';
 
 const upsert = <T extends { id: string }>(list: T[], x: T) => list.some(i => i.id === x.id) ? list.map(i => i.id === x.id ? x : i) : [...list, x];
@@ -24,6 +25,8 @@ export const addLook = (s: AppState, name: string, itemIds: string[]): AppState 
 export const addWear = (s: AppState, w: Wear): AppState => recordWear({ ...s, wears: [...s.wears, w] }, w);
 /** حذف سجل لبس يبقي أحداثه في السجل ويضيف حدثاً معوّضاً (WEAR_VOIDED). */
 export const deleteWear = (s: AppState, id: string): AppState => { const w = s.wears.find(x => x.id === id); const n = { ...s, wears: s.wears.filter(x => x.id !== id) }; return w ? voidWear(n, w) : n; };
+/** اختيار الجنس يضبط الشكل الافتراضي (الشعر) إن لم يكن المستخدم غيّره بعد. */
+export const setGender = (s: AppState, g: Gender): AppState => ({ ...s, avatar: { ...s.avatar, gender: g, ...(s.avatar.gender === '' ? { hair: g === 'female' ? 'long' as const : s.avatar.hair } : {}) } });
 export const setAvatar = (s: AppState, a: Partial<Avatar>): AppState => ({ ...s, avatar: { ...s.avatar, ...a } });
 export const upsertTrip = (s: AppState, t: Trip): AppState => ({ ...s, trips: upsert(s.trips, t) });
 export const deleteTrip = (s: AppState, id: string): AppState => ({ ...s, trips: s.trips.filter(t => t.id !== id) });
@@ -74,13 +77,14 @@ export function withDemo(s: AppState): AppState {
 }
 export function demoItems(): Item[] {
   const mk = (name: string, type: Item['type'], cat: Item['cat'], color: string, x: Partial<Item> = {}): Item =>
-    ({ id: uid(), name, type, cat, color, brand: '', price: null, link: '', notes: '', qty: 1, images: [], added: todayISO(), ...x });
-  return [
+    ({ id: uid(), name, type, cat, color, brand: '', size: '', kind: '', price: null, link: '', notes: '', qty: 1, images: [], added: todayISO(), ...x });
+  const kinds = defaultKinds(); const raw = [
     mk('جاكيت جلد بني', 'outer', 'winter', '#5b4636', { brand: 'Zara', price: 450 }), mk('معطف كاميل', 'outer', 'winter', '#b89f7d'),
-    mk('قميص أبيض', 'top', 'formal', '#ffffff'), mk('قميص كتان بيج', 'top', 'summer', '#d8c8ad'), mk('تيشيرت أسود', 'top', 'casual', '#2f2a26', { qty: 3 }),
+    mk('كندورة شتوية', 'top', 'winter', '#6b5a4a'), mk('كندورة صيفية', 'top', 'summer', '#ffffff'), mk('قميص أبيض', 'top', 'formal', '#ffffff'), mk('قميص كتان بيج', 'top', 'summer', '#d8c8ad'), mk('تيشيرت أسود', 'top', 'casual', '#2f2a26', { qty: 3 }),
     mk('فانيلة بيضاء', 'base', 'underwear', '#f4efe6', { qty: 5 }), mk('فانيلة رمادية', 'base', 'casual', '#9aa6b2'),
     mk('جينز كحلي', 'bottom', 'casual', '#1f2f4a'), mk('تشينو بيج', 'bottom', 'casual', '#d8c8ad'), mk('شورت رياضي', 'bottom', 'sport', '#2f2a26'),
     mk('جزمة رياضية', 'shoes', 'sport', '#ffffff'), mk('حذاء جلد', 'shoes', 'formal', '#5b4636'),
     mk('قميص المنتخب', 'top', 'football', '#a85d4f'), mk('سروال داخلي', 'under', 'underwear', '#2f2a26', { qty: 8 })
   ];
+  return raw.map(i => ({ ...i, kind: guessKind(kinds, i.type, i.name) }));
 }

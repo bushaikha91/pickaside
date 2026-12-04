@@ -64,7 +64,7 @@ function garment(slot: Slot, color: string, imgUrl: string | undefined, cls: str
 }
 export function avatarSvg(i: AvatarInput): string {
   const A = i.avatar, skin = safe(A.skin), sdk = shade(skin, -.12), sdd = shade(skin, -.24), hc = safe(A.hairColor);
-  const sx = { slim: .92, regular: 1, broad: 1.1 }[A.build] ?? 1;
+  const sx = ({ slim: .92, regular: 1, broad: 1.1 }[A.build] ?? 1) * (A.gender === 'female' ? .93 : 1);
   const cls = i.mini ? '' : ' class="gl"';
   const pick = (s: Slot) => { const it = i.items.get((i.selection as unknown as Record<string, string | null>)[s] ?? ''); return it ? { it, col: i.overrides?.[s] ?? it.color } : null; };
   const g = { outer: pick('outer'), top: pick('top'), base: pick('base'), bottom: pick('bottom'), shoes: pick('shoes') };

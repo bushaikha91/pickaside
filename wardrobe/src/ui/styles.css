@@ -2,6 +2,9 @@
 @import '@fontsource/cormorant-garamond/latin-500.css';
 @import '@fontsource/reem-kufi/arabic-400.css';
 @import '@fontsource/reem-kufi/latin-400.css';
+@import '@fontsource/tajawal/arabic-200.css';
+@import '@fontsource/tajawal/arabic-300.css';
+@import '@fontsource/tajawal/latin-200.css';
 @import '@fontsource/tajawal/latin-300.css';
 @import '@fontsource/tajawal/latin-400.css';
 @import '@fontsource/tajawal/latin-500.css';
@@ -241,7 +244,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .row.wrap>.btn{flex:1 1 auto}
 
 /* ---------- الإنجليزية (LTR): خط عناوين لاتيني، الباقي منطقي يتبدّل تلقائياً ---------- */
-html[lang=en]{--font-display:'Cormorant Garamond','Reem Kufi',Georgia,serif}
+html[lang=en]{--font-display:'Tajawal',system-ui,sans-serif}
 html[lang=en] .top h1{font-size:30px;font-weight:500;letter-spacing:.01em}
 html[lang=en] .panel h2,html[lang=en] .empty h2,html[lang=en] .state h2{font-size:24px;font-weight:500}
 html[lang=en] .welcome h1{font-size:44px;font-weight:500}
@@ -250,3 +253,64 @@ html[lang=en] .stat b{font-size:40px;font-weight:500}
 html[lang=en] .btn,html[lang=en] .chip{letter-spacing:.01em}
 html[lang=en] .sec{letter-spacing:.04em;text-transform:uppercase;font-size:var(--fs-12)}
 .seg{display:flex;gap:var(--sp-2)}.seg .chip{flex:1;justify-content:center}
+
+/* ==========================================================================
+   v3 — زجاج فاتح (مرجع المستخدم): خلفية هوائية، أسطح زجاجية، خط خفيف، شريط عائم، بطاقات حبة
+   ========================================================================== */
+html{background-color:var(--bg);background-image:var(--ambient);background-repeat:no-repeat;background-attachment:fixed}
+body{background:none;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+.top{background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:calc(var(--sp-4) + env(safe-area-inset-top))}
+.top h1,.panel h2,.welcome h1,.cal-nav b,.stat b,.empty h2,.state h2{font-family:var(--font-display);font-weight:300;letter-spacing:0}
+.top h1{font-size:32px}
+html[lang=en] .top h1,html[lang=en] .welcome h1,html[lang=en] .stat b,html[lang=en] .cal-nav b,html[lang=en] .panel h2{font-weight:300}
+html[lang=en] .top h1{font-size:32px}.welcome h1{font-size:38px}
+.card,.chip,.tabs,.icon-btn,.panel,.dlg .panel,.stage,.item,.th,.look{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.card{border:1px solid var(--glass-edge);box-shadow:var(--shadow-sm),var(--lift)}
+.card>h3,.card h3.t{font-weight:500}
+/* شريط التبويب: كبسولة زجاجية عائمة */
+.tabs{inset-inline:var(--sp-3);bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));border:1px solid var(--glass-edge);border-radius:32px;
+  padding:var(--sp-1);background:var(--glass-up);box-shadow:var(--shadow)}
+.tabs button{border-radius:26px;min-height:56px}
+.tabs button.on{background:var(--linen);color:var(--ink-strong)}
+.tabs button.on::before{display:none}
+.toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+/* أزرار وحبات */
+.btn{border-radius:var(--r-pill);font-weight:500}
+.btn.ghost{background:var(--glass-up);box-shadow:inset 0 0 0 1px var(--glass-edge),var(--shadow-sm);color:var(--ink)}
+.btn.line{box-shadow:inset 0 0 0 1px var(--graphite);color:var(--ink)}
+.icon-btn{border:1px solid var(--glass-edge);background:var(--glass-up);box-shadow:var(--shadow-sm);border-radius:50%}
+.chip{border:1px solid var(--glass-edge);background:var(--glass-up);box-shadow:var(--lift)}
+.chip.on{background:var(--accent);border-color:var(--accent);box-shadow:var(--emboss-out)}
+.th{border:1px solid var(--glass-edge);background:var(--field);box-shadow:var(--lift);border-radius:var(--r-ctl)}
+.th.on{border-color:var(--graphite);box-shadow:0 0 0 2px var(--linen)}
+.th.on::after{background-color:var(--graphite)}
+input[type=text],input[type=number],input[type=url],input[type=date],select,textarea{border:1px solid var(--glass-edge);box-shadow:inset 0 1px 3px rgba(46,46,46,.06);border-radius:18px}
+input:focus,select:focus,textarea:focus{border-color:var(--graphite);box-shadow:0 0 0 3px var(--linen)}
+/* الاستوديو: المودل على لوح زجاجي دافئ */
+.stage{border:1px solid var(--glass-edge);border-radius:34px;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(232,226,216,.7) 70%,rgba(207,198,187,.55));box-shadow:var(--shadow),var(--lift)}
+.stage::after{background:linear-gradient(to top,rgba(46,46,46,.08),transparent)}
+.minilook{border:1px solid var(--glass-edge);border-radius:22px}
+/* بطاقات القطع: حبة طويلة */
+.grid{gap:var(--sp-3)}
+.item{padding:var(--sp-2);border:1px solid var(--glass-edge);border-radius:30px;box-shadow:var(--shadow-sm),var(--lift);text-align:center}
+.item .ph{aspect-ratio:4/5;border-radius:22px;background:radial-gradient(100% 80% at 50% 20%,var(--white),var(--linen));box-shadow:var(--emboss-in)}
+.item .meta{padding:var(--sp-3) var(--sp-1) var(--sp-2)}
+.item .meta b{font-weight:500}
+.badge{border-radius:var(--r-pill)}
+/* تقدّم: شريط برتقالي دافئ كالمرجع */
+.bar{height:4px;background:var(--line);box-shadow:none}
+.bar i{background:linear-gradient(90deg,var(--stone),var(--taupe))}
+/* التقويم */
+.cal button.sel{background:var(--accent);box-shadow:var(--emboss-out)}
+.cal button.today{box-shadow:inset 0 0 0 1px var(--graphite)}
+/* نوافذ */
+.panel{background:var(--glass-up);border-top:1px solid var(--glass-edge);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.grabber{background:var(--line)}
+.dlg .panel{border-radius:32px;border:1px solid var(--glass-edge)}
+.preview{background:radial-gradient(100% 80% at 50% 20%,var(--white),var(--linen))}
+.state-ico,.welcome .mark{background:var(--glass-up);border:1px solid var(--glass-edge);box-shadow:var(--shadow-sm)}
+.welcome{background-color:var(--bg);background-image:var(--ambient)}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .card,.chip,.tabs,.icon-btn,.panel,.dlg .panel,.stage,.item,.th,.look{-webkit-backdrop-filter:none;backdrop-filter:none}
+  html{background-image:linear-gradient(180deg,var(--white),var(--mist) 420px)}
+}

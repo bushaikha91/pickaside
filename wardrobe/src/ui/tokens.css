@@ -83,8 +83,61 @@
     repeating-linear-gradient(0deg,rgba(255,255,255,.35) 1px 2px,transparent 2px 3px);
 }
 
+
+/* ==========================================================================
+   v3 — زجاج فاتح هوائي على درجات المستخدم (محايدة دافئة): Deep Graphite · Mushroom Taupe ·
+   Stone Whisper · Oatmeal Fog · Linen Haze · Pale Cloud.
+   التباين المقاس: ink(graphite)/cloud 12.3 · taupe/cloud 5.3 · white/taupe 5.8 · white/graphite 12.6
+   ========================================================================== */
+:root{
+  --graphite:#2e2e2e;
+  --taupe:#6b645b;
+  --stone:#a39c93;
+  --oatmeal:#cfc6bb;
+  --linen:#e8e2d8;
+  --cloud:#f5f3ef;
+  /* إعادة ربط اللوحة القديمة بالدرجات الجديدة حتى تتبعها كل القواعد */
+  --ivory:var(--cloud);--greige-100:var(--cloud);--greige-200:var(--linen);--greige-300:var(--oatmeal);
+  --greige-400:var(--stone);--greige-500:var(--taupe);--greige-600:var(--taupe);--greige-800:var(--graphite);--greige-900:var(--graphite);
+  --champagne:var(--stone);--sage:var(--stone);
+  --mist:var(--cloud);
+  --bg:var(--cloud);
+  --ink:var(--graphite);--ink-strong:var(--graphite);--ink-soft:var(--taupe);--icon-idle:var(--taupe);
+  --accent:var(--graphite);--accent-ink:var(--white);
+  --pill-bg:var(--linen);--pill-ink:var(--graphite);
+  --ok:var(--taupe);
+  --surface:rgba(255,255,255,.62);
+  --surface-up:rgba(255,255,255,.9);
+  --field:rgba(255,255,255,.72);
+  --line:rgba(107,100,91,.18);
+  --hairline:rgba(107,100,91,.24);
+  --scrim:rgba(46,46,46,.42);
+  --glass:rgba(245,243,239,.62);
+  --glass-up:rgba(255,255,255,.7);
+  --glass-edge:rgba(255,255,255,.85);
+  --blur:blur(20px) saturate(1.1);
+  --focus:var(--graphite);
+  --r-card:26px;--r-ctl:16px;--r-sheet:32px;
+  --shadow-sm:0 4px 16px rgba(46,46,46,.06);
+  --shadow:0 16px 44px rgba(46,46,46,.10);
+  --shadow-lg:0 -16px 50px rgba(46,46,46,.16);
+  --emboss-in:inset 0 1px 2px rgba(46,46,46,.07);
+  --emboss-out:0 8px 20px rgba(46,46,46,.26);
+  --lift:inset 0 1px 0 var(--glass-edge);
+  --font-display:'Tajawal',system-ui,sans-serif;
+  --tex-opacity:.22;--tex-linen-opacity:0;--tex-plaster-opacity:.28;
+  --tex-paper:url('/textures/paper-fiber.webp');   /* ألياف ورق يدوي — مرجع المستخدم، 7KB */
+  --tex-plaster:url('/textures/plaster-grain.webp'); /* حبيبات جص ناعم — مرجع المستخدم، 9KB */
+  /* ضوء ناعم وظلال جدار، كالمرجع: يعطي الزجاج ما ينعكس عليه */
+  --ambient:
+    radial-gradient(60% 34% at 92% 3%,rgba(207,198,187,.75),transparent 70%),
+    radial-gradient(52% 30% at 2% 40%,rgba(232,226,216,.9),transparent 70%),
+    radial-gradient(64% 34% at 72% 100%,rgba(163,156,147,.30),transparent 70%),
+    linear-gradient(180deg,var(--white),var(--cloud) 420px);
+}
+
 /* الملمس يختفي كلياً، وتبقى الألوان الصلبة */
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
   :root{--tex-opacity:0;--tex-linen-opacity:0;--tex-plaster-opacity:0;
-    --glass:var(--greige-100);--glass-up:var(--ivory);--scrim:rgba(43,35,28,.6)}
+    --glass:var(--cloud);--glass-up:var(--white);--surface:var(--white);--field:var(--white);--glass-edge:var(--line);--blur:none;--scrim:rgba(43,35,28,.6)}
 }
